@@ -1,0 +1,94 @@
+---
+/** Metodo e fonti (page de confiance, RECETTE §8.2) : textes appliqués, choix de calcul, tests, limites, mises à jour. */
+import PageLayout from '../layouts/PageLayout.astro';
+import { route, type Locale } from '../i18n/routes';
+import { P } from '../lib/engine/params';
+import * as M from '../lib/engine/index';
+import { formatMoney, formatNumber, formatPercent, displayDate } from '../lib/format';
+import { breadcrumbSchema, webPageSchema, faqSchema } from '../lib/seo';
+import { CONTACT_EMAIL } from '../data/site-config';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const it = lang === 'it';
+const tag = it ? 'it-IT' : 'en-GB';
+const $ = (n: number, d = 2) => formatMoney(n, d, lang);
+const n0 = (x: number) => formatNumber(x, 0, lang);
+const pc = (x: number, d = 0) => formatPercent(x, d, lang);
+const d = (iso: string) => displayDate(iso, tag);
+const N = P.naspi, I = P.irpef;
+const title = it ? 'Metodo NASpI: come calcoliamo importo, netto e durata' : 'NASpI method: how we work out amount, net pay and duration';
+const description = it ? 'Metodo del simulatore NASpI: retribuzione media, soglia e massimale 2026, durata, riduzione del 3%, IRPEF stimata, anticipazione, test automatici e limiti.' : 'How the NASpI simulator works: average pay, the 2026 threshold and cap, duration in days, the 3% cut, income tax, the advance, automated tests and limits.';
+const h1 = it ? 'Metodo e fonti' : 'Method and sources';
+const path = route('method', lang);
+const sources = Object.values(P.sources);
+const es = M.importoMensile(2000);
+const cap = M.mediaAlMassimale();
+const t15 = M.irpefAnno(15000, I.detrazione.giorni_anno);
+const faqs = it ? [
+  { q: 'Perché l’INPS mi paga un netto diverso da quello del simulatore?', a: `Il simulatore calcola l’IRPEF dell’anno come se la NASpI fosse il tuo unico reddito, con la detrazione per lavoro dipendente rapportata ai giorni. L’INPS trattiene mese per mese con i dati che ha: applica le detrazioni solo se le hai chieste nella domanda e non conosce gli altri redditi dell’anno. Lo stipendio dei primi mesi, le addizionali e le detrazioni per familiari spostano il conto, che si chiude a conguaglio o nella dichiarazione.` },
+  { q: 'Che cosa conta come mese per il taglio del 3%?', a: `La legge parla di mesi di fruizione, non di mesi del calendario. Il simulatore conta periodi di ${n0(N.giorni_mese)} giorni dalla decorrenza, come la prassi INPS che collocava la vecchia riduzione al novantunesimo giorno, e applica il taglio sull’importo del mese precedente. Un mese a cavallo di due mesi solari viene pagato dall’INPS in due accrediti, per i giorni di ciascuno.` },
+  { q: 'Il simulatore conserva le cifre che inserisco?', a: 'No. I calcoli girano nel tuo browser con il codice della pagina: retribuzione, settimane, età e date non vengono inviati a nessun server. Se usi il link di condivisione, le tue scelte finiscono nell’indirizzo della pagina e le vede solo chi riceve il link.' },
+] : [
+  { q: 'Why does INPS pay me a different net amount from the simulator?', a: `The simulator works out the year’s income tax as if NASpI were your only income, with the employee tax credit pro rata to the days. INPS withholds month by month with the data it has: it only applies credits if you asked for them in the claim, and it does not know your other income for the year. Pay from earlier months, local surcharges and family credits move the figure, which is settled at year end or in the tax return.` },
+  { q: 'What counts as a month for the 3% cut?', a: `The law speaks of benefit months, not calendar months. The simulator counts periods of ${n0(N.giorni_mese)} days from the start date, as INPS practice did when it placed the old cut on day 91, and applies the cut to the previous month’s amount. A benefit month that straddles two calendar months is paid by INPS in two credits, one for the days of each.` },
+  { q: 'Does the simulator keep the figures I enter?', a: 'No. Calculations run in your browser with the page’s own code: pay, weeks, age and dates are sent to no server. If you use the share link, your choices go into the page address and only the people you send it to can see them.' },
+];
+---
+<PageLayout title={title} description={description} lang={lang} jsonLd={[webPageSchema({ name: h1, description, path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: h1, path }]), faqSchema(faqs, lang)]} faqs={faqs} breadcrumbs={[{ label: h1 }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">{h1}</h1></header>
+  {it ? (
+  <div class="prose prose-slate max-w-none">
+    <p>I simulatori applicano il decreto legislativo n. 22 del 2015 nel testo vigente su Normattiva (articoli da 3 a 12), la circolare INPS n. 4 del 28 gennaio 2026 per gli importi dell’anno, la circolare INPS n. 98 del 2025 per la regola delle dimissioni, il messaggio INPS n. 1215 del 2026 per l’anticipazione e il TUIR con le leggi di bilancio 2025 e 2026 per l’IRPEF, riletti il {d(P.retrieved_at)}. Ogni importo, soglia, percentuale e termine viene dal file <code>src/data/params-2026.json</code>; nessuna pagina scrive un numero a mano.</p>
+    <h2>Retribuzione media e importo</h2>
+    <p>La retribuzione media mensile è l’imponibile previdenziale degli ultimi quattro anni diviso per le settimane di contribuzione e moltiplicato per {formatNumber(N.moltiplicatore_settimane, 2, lang)}. Se inserisci la RAL, il simulatore suppone che tu l’abbia percepita per tutte le settimane: RAL diviso 52, per {formatNumber(N.moltiplicatore_settimane, 2, lang)}. L’importo è il {pc(N.quota_base)} della media fino a {$(N.retribuzione_riferimento)}, più il {pc(N.quota_eccedenza)} della parte che supera la soglia, entro {$(N.importo_massimo)} al mese. Esempio: con {$(2000, 0)} di media, {$(es.base)} più {$(es.eccedenza)}, cioè {$(es.importo)}. Il tetto si raggiunge con una media di {$(cap)}.</p>
+    <h2>Durata, decorrenza e calendario</h2>
+    <p>Le settimane utili sono quelle dei quattro anni, al massimo {n0(N.settimane_riferimento_max)}, meno quelle che hanno già dato luogo a una prestazione di disoccupazione. La durata in giorni è la metà delle settimane utili per sette, arrotondata al giorno inferiore. La NASpI decorre dall’{n0(N.decorrenza_giorno)}° giorno dopo la fine del rapporto se la domanda arriva entro quel giorno, altrimenti dal giorno dopo la domanda; la domanda va presentata entro {n0(N.domanda_giorni)} giorni. Per il licenziamento per giusta causa la scheda INPS indica il {n0(N.decorrenza_giusta_causa_giorno)}° giorno. Il calendario divide la durata in mesi di fruizione di {n0(N.giorni_mese)} giorni; l’ultimo è pagato per i giorni che restano.</p>
+    <h2>La riduzione del 3%</h2>
+    <p>Per le disoccupazioni dal {d(N.riduzione_regola_dal)} l’importo scende del {pc(N.riduzione_mensile)} al mese dal primo giorno del {n0(N.riduzione_dal_mese)}° mese di fruizione, o dell’{n0(N.riduzione_dal_mese_over)}° se alla domanda hai compiuto {n0(N.eta_over)} anni. Il taglio si applica sull’importo del mese precedente, come nell’esempio della circolare INPS n. 94 del 2015, che è uno dei test del sito.</p>
+    <h2>Il netto</h2>
+    <p>La NASpI sostituisce un reddito di lavoro dipendente e ne segue la tassazione. Per ogni anno solare il simulatore somma la NASpI dell’anno, calcola l’imposta lorda con gli scaglioni del {pc(I.scaglioni[0].aliquota)}, {pc(I.scaglioni[1].aliquota)} e {pc(I.scaglioni[2].aliquota)}, toglie la detrazione per lavoro dipendente rapportata ai giorni di NASpI e l’eventuale ulteriore detrazione tra {$(I.cuneo.detrazione_da, 0)} e {$(I.cuneo.detrazione_fino, 0)}, poi ripartisce l’imposta sui mesi in proporzione al lordo. Trattamento integrativo e somma non imponibile sono mostrati a parte, come bonus che si regolano a conguaglio: con {$(15000, 0)} in un anno pieno, imposta {$(t15.netta)}, trattamento integrativo {$(t15.integrativo)}, somma non imponibile {$(t15.sommaNonImponibile)}. Sono esclusi le addizionali regionale e comunale, le detrazioni per familiari e gli altri redditi dell’anno.</p>
+    <h2>Requisiti, anticipazione e lavoro</h2>
+    <p>Il diritto richiede una cessazione involontaria e {n0(N.settimane_minime)} settimane in quattro anni; dal {d(N.dimissioni.dal)}, se nei {n0(N.dimissioni.finestra_mesi)} mesi prima hai lasciato un tempo indeterminato con dimissioni volontarie, servono {n0(N.dimissioni.settimane_minime)} settimane dopo quelle dimissioni. L’anticipazione è la somma dei mesi non ancora pagati, con i tagli che sarebbero scattati; per le domande dal {d(N.anticipazione.due_rate_dal)} è pagata al {pc(N.anticipazione.prima_quota)} e al {pc(N.anticipazione.seconda_quota)}. Con un lavoro da dipendente fino a {$(N.cumulo.subordinato_soglia, 0)} l’anno o un’attività autonoma fino a {$(N.cumulo.autonomo_soglia, 0)}, la NASpI scende dell’{pc(N.cumulo.riduzione_quota)} del reddito previsto, che il simulatore ripartisce in dodicesimi.</p>
+    <h2>I test</h2>
+    <p>Importi di soglia e di tetto, durata, riduzione e il suo esempio del 2015, decorrenza e termine di {n0(N.domanda_giorni)} giorni, requisiti dalle due parti di ogni data, IRPEF, anticipazione e cumulo sono test automatici (<code>src/lib/engine/naspi.test.ts</code>), rieseguiti a ogni pubblicazione: un test fallito la blocca.</p>
+    <h2>Cosa il sito non fa</h2>
+    <ul>
+      <li>Non legge il tuo estratto conto contributivo: lavora solo su ciò che inserisci; fa fede il provvedimento INPS.</li>
+      <li>Non calcola la DIS-COLL dei collaboratori né le indennità dei lavoratori agricoli e dei frontalieri con la Svizzera, che hanno regole proprie.</li>
+      <li>Non vende consulenze né pratiche e non chiede account, e-mail o numero di telefono.</li>
+    </ul>
+    <h2>Aggiornamenti</h2>
+    <p>Gli importi cambiano ogni anno con la circolare INPS di fine gennaio; le regole cambiano con le leggi di bilancio. A ogni novità si correggono i parametri, si rieseguono i test, si ripubblica. Ultima rilettura: {d(P.retrieved_at)}. Un errore segnalato a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> viene verificato sulla fonte, corretto e trasformato in test. Vedi la <a href={route('editorial', lang)}>politica editoriale</a>.</p>
+    <h2>Tutte le fonti</h2>
+    <ul>{sources.map((s) => <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.label.it}</a></li>)}</ul>
+    <p class="text-sm text-navy-600">Testi riletti il <time datetime={P.retrieved_at}>{d(P.retrieved_at)}</time>.</p>
+  </div>
+  ) : (
+  <div class="prose prose-slate max-w-none">
+    <p>The simulators apply Legislative Decree 22 of 2015 as in force on Normattiva (articles 3 to 12), INPS circular 4 of 28 January 2026 for this year’s amounts, INPS circular 98 of 2025 for the resignation rule, INPS message 1215 of 2026 for the advance, and the income tax code with the 2025 and 2026 budget laws for income tax, reread on {d(P.retrieved_at)}. Every amount, threshold, percentage and deadline comes from <code>src/data/params-2026.json</code>; no page types a figure by hand.</p>
+    <h2>Average pay and amount</h2>
+    <p>Average monthly pay is the INPS-taxable pay of the last four years divided by the weeks of contributions and multiplied by {formatNumber(N.moltiplicatore_settimane, 2, lang)}. If you enter your annual pay (RAL), the simulator assumes you earned it over every week: RAL divided by 52, times {formatNumber(N.moltiplicatore_settimane, 2, lang)}. The benefit is {pc(N.quota_base)} of the average up to {$(N.retribuzione_riferimento)}, plus {pc(N.quota_eccedenza)} of the part above that threshold, up to {$(N.importo_massimo)} a month. Example: with an average of {$(2000, 0)}, {$(es.base)} plus {$(es.eccedenza)}, that is {$(es.importo)}. The cap is reached at an average of {$(cap)}.</p>
+    <h2>Duration, start date and calendar</h2>
+    <p>The weeks that count are those in the four years, {n0(N.settimane_riferimento_max)} at most, less any that already gave rise to an unemployment benefit. Duration in days is half the counted weeks times seven, rounded down to the day. NASpI starts on day {n0(N.decorrenza_giorno)} after the job ends if you apply by then, otherwise on the day after the claim; the claim must be made within {n0(N.domanda_giorni)} days. For summary dismissal the INPS page gives day {n0(N.decorrenza_giusta_causa_giorno)}. The calendar splits the duration into benefit months of {n0(N.giorni_mese)} days; the last one is paid for the days left.</p>
+    <h2>The 3% cut</h2>
+    <p>For unemployment starting from {d(N.riduzione_regola_dal)} the amount falls by {pc(N.riduzione_mensile)} a month from the first day of benefit month {n0(N.riduzione_dal_mese)}, or month {n0(N.riduzione_dal_mese_over)} if you were {n0(N.eta_over)} or older when you applied. The cut is applied to the previous month’s amount, as in the example of INPS circular 94 of 2015, which is one of the site’s tests.</p>
+    <h2>Net pay</h2>
+    <p>NASpI replaces employment income and is taxed the same way. For each calendar year the simulator adds up that year’s NASpI, works out gross tax with the {pc(I.scaglioni[0].aliquota)}, {pc(I.scaglioni[1].aliquota)} and {pc(I.scaglioni[2].aliquota)} bands, subtracts the employee tax credit pro rata to the NASpI days and any extra credit between {$(I.cuneo.detrazione_da, 0)} and {$(I.cuneo.detrazione_fino, 0)}, then spreads the tax over the months in proportion to the gross. The trattamento integrativo and the tax-free sum are shown separately, as top-ups settled at year end: with {$(15000, 0)} over a full year, tax {$(t15.netta)}, trattamento integrativo {$(t15.integrativo)}, tax-free sum {$(t15.sommaNonImponibile)}. Regional and municipal surcharges, family credits and other income for the year are left out.</p>
+    <h2>Eligibility, the advance and work</h2>
+    <p>Entitlement needs an involuntary job loss and {n0(N.settimane_minime)} weeks in four years; from {d(N.dimissioni.dal)}, if in the {n0(N.dimissioni.finestra_mesi)} months before you resigned a permanent job, you need {n0(N.dimissioni.settimane_minime)} weeks after that resignation. The advance is the total of the months not yet paid, with the cuts that would have applied; for claims from {d(N.anticipazione.due_rate_dal)} it is paid as {pc(N.anticipazione.prima_quota)} and {pc(N.anticipazione.seconda_quota)}. With an employee job up to {$(N.cumulo.subordinato_soglia, 0)} a year or self-employment up to {$(N.cumulo.autonomo_soglia, 0)}, NASpI falls by {pc(N.cumulo.riduzione_quota)} of the expected income, which the simulator spreads in twelfths.</p>
+    <h2>The tests</h2>
+    <p>Threshold and cap amounts, duration, the cut and its 2015 example, the start date and the {n0(N.domanda_giorni)}-day deadline, eligibility on both sides of each date, income tax, the advance and combining with work are automated tests (<code>src/lib/engine/naspi.test.ts</code>), rerun at every publication: a failing test blocks it.</p>
+    <h2>What the site does not do</h2>
+    <ul>
+      <li>It does not read your contribution record: it works only on what you enter; the INPS decision is binding.</li>
+      <li>It does not compute DIS-COLL for freelance collaborators or the benefits of farm workers and cross-border workers in Switzerland, which have rules of their own.</li>
+      <li>It sells no advice or paperwork service and asks for no account, email or phone number.</li>
+    </ul>
+    <h2>Updates</h2>
+    <p>Amounts change every year with the INPS circular at the end of January; rules change with budget laws. With each change parameters are corrected, tests rerun and the site republished. Last reread: {d(P.retrieved_at)}. An error reported to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> is checked against the source, fixed and turned into a test. See the <a href={route('editorial', lang)}>editorial policy</a>.</p>
+    <h2>All sources</h2>
+    <ul>{sources.map((s) => <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.label.en}</a></li>)}</ul>
+    <p class="text-sm text-navy-600">Texts reread on <time datetime={P.retrieved_at}>{d(P.retrieved_at)}</time>.</p>
+  </div>
+  )}
+</PageLayout>

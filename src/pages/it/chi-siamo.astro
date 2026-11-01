@@ -1,0 +1,27 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, AUTHOR_ROLE, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { personSchema, organizationSchema, breadcrumbSchema, profilePageSchema } from '../../lib/seo';
+import { displayDate, formatMoney } from '../../lib/format';
+import { P } from '../../lib/engine/params';
+const lang = 'it';
+const d = (iso: string) => displayDate(iso, 'it-IT');
+---
+<PageLayout title="Quanto NASpI, chi siamo: chi fa i conti della tua NASpI" description="Chi pubblica Quanto NASpI, perché un simulatore della NASpI con netto, riduzione e anticipazione, da dove vengono le regole e come segnalarci un errore." lang={lang} jsonLd={[personSchema(lang), organizationSchema(lang), profilePageSchema({ path: route('about', lang), lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Chi siamo', path: route('about', lang) }])]} breadcrumbs={[{ label: 'Chi siamo' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Chi pubblica {SITE_NAMES[lang]}</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <div class="not-prose mb-6"><p class="text-lg font-semibold text-navy-900">{AUTHOR_NAME}</p><p class="text-navy-700">{AUTHOR_ROLE[lang]}</p></div>
+    <p>{SITE_NAMES[lang]} è pubblicato da Radif Partners. Risponde alle domande che arrivano il giorno in cui un contratto finisce: quanto prenderò di disoccupazione, per quanti mesi, quanto mi resta in tasca dopo le tasse, quando scende l’assegno e cosa succede se trovo un lavoretto o apro la partita IVA.</p>
+    <h2>Perché questo sito</h2>
+    <p>Le pagine istituzionali spiegano la NASpI con la formula e un esempio. Ma la formula da sola non dice quello che serve per organizzarsi: il netto del mese, il giorno in cui parte il taglio, l’ultimo mese pagato, il residuo che si può chiedere in anticipo. Qui il calcolo parte dalla tua retribuzione e dalle tue settimane e mostra tutti i mesi, uno per uno, con l’importo massimo di {formatMoney(P.naspi.importo_massimo, 2, lang)} del {P.year} già applicato.</p>
+    <h2>Da dove vengono le regole</h2>
+    <p>Dal decreto legislativo n. 22 del 2015 nel testo vigente su Normattiva, dalle leggi di bilancio che l’hanno modificato, dalle circolari e dai messaggi dell’INPS e dal TUIR per le imposte. Ultima rilettura: {d(P.retrieved_at)}. Tutto è spiegato nel <a href={route('method', lang)}>metodo</a>.</p>
+    <h2>Cosa non siamo</h2>
+    <p>Radif Partners non è l’INPS, un patronato, un CAF né un consulente del lavoro. Non presentiamo domande, non vendiamo pratiche, non prendiamo commissioni e non chiediamo dati di contatto. Per la tua posizione fanno fede l’estratto conto contributivo e il provvedimento dell’INPS.</p>
+    <h2>Finanziamento e dati</h2><p>Il sito è gratuito e senza registrazione. I calcoli si fanno nel tuo browser: retribuzioni, settimane e date che inserisci non vengono inviati né salvati. Se un giorno ci sarà pubblicità, non starà mai sopra il simulatore e non venderà prestiti o consulenze.</p>
+    <h2>Perché anche in inglese</h2><p>Ogni pagina esiste in italiano e in inglese, per chi lavora in Italia senza parlare bene l’italiano: le parole della NASpI (retribuzione di riferimento, settimane utili, decorrenza, patto di servizio) vengono spiegate.</p>
+    <h2>Scrivici</h2><p>Un importo che non torna, una circolare nuova, una regola cambiata: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Vedi anche la <a href={route('editorial', lang)}>politica editoriale</a> e le <a href={route('terms', lang)}>note legali</a>.</p>
+    <p class="text-sm text-navy-600">Testi riletti il <time datetime={P.retrieved_at}>{d(P.retrieved_at)}</time>.</p>
+  </div>
+</PageLayout>

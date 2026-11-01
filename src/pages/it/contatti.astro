@@ -1,0 +1,22 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import LegalIdentity from '../../components/LegalIdentity.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'it';
+---
+<PageLayout title={`Contatti – ${SITE_NAMES[lang]}`} description="Scrivi all’editore di Quanto NASpI: segnala un importo o una regola sbagliati, una nuova circolare INPS, una domanda sul metodo, oppure chiedi come inserire il simulatore." lang={lang} noindex={true} breadcrumbs={[{ label: 'Contatti' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>Contatti</h1>
+    <p>Un solo indirizzo, letto ogni settimana: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Non c’è una linea telefonica e non richiamiamo nessuno: questo sito non vende nulla.</p>
+    <h2>Segnalare un errore</h2>
+    <p>Per un importo, una durata o una regola, allega la circolare, il messaggio INPS o il testo di legge che contraddice il sito, oppure incolla il link di condivisione del simulatore: contiene le tue scelte e nient’altro. Non mandarci mai il codice fiscale, l’estratto conto contributivo o il provvedimento INPS: non ci servono. La procedura è nella <a href={route('editorial', lang)}>politica editoriale</a>.</p>
+    <h2>Cosa non possiamo fare</h2>
+    <p>Non abbiamo accesso agli archivi dell’INPS: né alla tua domanda, né ai pagamenti, né ai contributi. Lo stato della domanda e gli importi ufficiali sono nell’area riservata di inps.it e nell’app INPS Mobile; per una pratica puoi rivolgerti a un patronato o al contact center dell’Istituto. Non diamo consulenza su casi individuali.</p>
+    <h2>Inserire il simulatore</h2>
+    <p>Patronati, sindacati, associazioni, testate locali: il simulatore si inserisce gratis con un iframe. Il codice è nella pagina <a href={route('widget', lang)}>Inserisci il simulatore</a>.</p>
+    <h2>Editore</h2>
+    <LegalIdentity lang={lang} />
+    <p>{AUTHOR_NAME} è responsabile dei contenuti di {SITE_NAMES[lang]}; i dati completi sono nelle <a href={route('terms', lang)}>note legali</a>. Pagina rivista il {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>

@@ -1,0 +1,18 @@
+---
+/** Aiguillage vers l'outil principal d'une page (src/content/pagine : `tool` et `outil`). */
+import SimTool from './SimTool';
+import AnticipoTool from './AnticipoTool';
+import RequisitiTool from './RequisitiTool';
+import CumuloTool from './CumuloTool';
+import DomandaTool from './DomandaTool';
+import { BUILD_TODAY } from '../../lib/today';
+import type { Tool } from '../../lib/guide-types';
+interface Props { tool: Tool; lang: 'it' | 'en'; id: string; opts?: Record<string, unknown>; methodHref?: string }
+const { tool, lang, id, opts = {}, methodHref } = Astro.props;
+const o = opts as any;
+---
+{tool === 'sim' && <SimTool client:load lang={lang} id={id} today={BUILD_TODAY} methodHref={methodHref} {...o} />}
+{tool === 'anticipo' && <AnticipoTool client:load lang={lang} id={id} today={BUILD_TODAY} methodHref={methodHref} {...o} />}
+{tool === 'requisiti' && <RequisitiTool client:load lang={lang} id={id} today={BUILD_TODAY} methodHref={methodHref} {...o} />}
+{tool === 'cumulo' && <CumuloTool client:load lang={lang} id={id} methodHref={methodHref} {...o} />}
+{tool === 'domanda' && <DomandaTool client:load lang={lang} id={id} today={BUILD_TODAY} methodHref={methodHref} {...o} />}

@@ -1,0 +1,27 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'en';
+---
+<PageLayout title={`Editorial policy – ${SITE_NAMES[lang]}`} description="Where the NASpI amounts, thresholds and rules published here come from, who answers for them, when they are reread and what happens when you report a calculation error." lang={lang} noindex={true} breadcrumbs={[{ label: 'Editorial policy' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>Editorial and corrections policy</h1>
+    <p>A wrong amount upsets a household budget for months; a wrong rule can cost a claim or a right. Here is where our information comes from and what we do when something is wrong.</p>
+    <h2>Responsibility</h2><p>{AUTHOR_NAME} answers for every amount, threshold, rule and calculation in the simulators. Anything that does not match its source can be reported to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    <h2>Primary sources only</h2>
+    <ul>
+      <li><strong>Legislative Decree 22 of 2015</strong> and the laws that amended it, read on Normattiva and in the Gazzetta Ufficiale;</li>
+      <li><strong>INPS circulars and messages</strong> for each year’s amounts and for practice (start dates, compatibility thresholds, the advance), quoted with number and date;</li>
+      <li><strong>the income tax code and budget laws</strong> for income tax, credits and tax top-ups.</li>
+    </ul>
+    <p>No rule comes from forums, blogs or press articles. Where an INPS page still shows past years’ amounts, the most recent circular prevails, and we say so.</p>
+    <h2>Estimates labelled as estimates</h2><p>The gross amount follows the statutory formula. The net amount is an estimate: INPS withholds income tax month by month with the data it has, and the final reckoning happens at year end. We say so next to every net figure, with what the calculation leaves out.</p>
+    <h2>Checks before publication</h2><p>The year’s threshold and maximum, duration, the 3% cut, start date, eligibility, the advance, combining with work and income tax are automated tests, including the reduction example from INPS circular 94 of 2015; an update that breaks them is blocked.</p>
+    <h2>Updates</h2><p>Every year, at the end of January, INPS publishes the new amounts: parameters are corrected, tests rerun and the site republished. The same happens whenever a law or circular changes a rule. The date of the last reread is on every page.</p>
+    <h2>Handling errors</h2>
+    <ol><li>Check against the official text.</li><li>Parameters or code corrected, a test added.</li><li>New date on the pages concerned.</li></ol>
+    <h2>Independence</h2><p>No commercial link with patronati, tax-assistance centres, payroll consultants, lawyers or lenders. No sponsored links in the texts. Any commercial relationship would be clearly declared.</p>
+    <p>See also the <a href={route('method', lang)}>method</a>. Version: {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>

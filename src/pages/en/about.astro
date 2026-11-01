@@ -1,0 +1,27 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, AUTHOR_ROLE, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { personSchema, organizationSchema, breadcrumbSchema, profilePageSchema } from '../../lib/seo';
+import { displayDate, formatMoney } from '../../lib/format';
+import { P } from '../../lib/engine/params';
+const lang = 'en';
+const d = (iso: string) => displayDate(iso, 'en-GB');
+---
+<PageLayout title="Quanto NASpI, about us: who works out your NASpI figures" description="Who publishes Quanto NASpI, why a NASpI simulator with net pay, the monthly cut and the lump-sum advance, where the rules come from and how to report a mistake." lang={lang} jsonLd={[personSchema(lang), organizationSchema(lang), profilePageSchema({ path: route('about', lang), lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'About', path: route('about', lang) }])]} breadcrumbs={[{ label: 'About' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Who publishes {SITE_NAMES[lang]}</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <div class="not-prose mb-6"><p class="text-lg font-semibold text-navy-900">{AUTHOR_NAME}</p><p class="text-navy-700">{AUTHOR_ROLE[lang]}</p></div>
+    <p>{SITE_NAMES[lang]} is published by Radif Partners. It answers the questions people have on the day a job ends in Italy: how much unemployment benefit will I get, for how many months, what is left after tax, when does the payment start to shrink, and what happens if I take a small job or register as self-employed.</p>
+    <h2>Why this site</h2>
+    <p>Official pages explain NASpI with the formula and one example. The formula alone does not tell you what you need to plan: the net amount each month, the day the cut begins, the last month paid, the remainder you can claim in advance. Here the calculation starts from your own pay and weeks and shows every month, one by one, with the {P.year} maximum of {formatMoney(P.naspi.importo_massimo, 2, lang)} already applied.</p>
+    <h2>Where the rules come from</h2>
+    <p>From Legislative Decree 22 of 2015 as currently in force on Normattiva, the budget laws that amended it, INPS circulars and messages, and the income tax code for tax. Last reread: {d(P.retrieved_at)}. Everything is set out in the <a href={route('method', lang)}>method</a>.</p>
+    <h2>What we are not</h2>
+    <p>Radif Partners is not INPS, a patronato, a tax-assistance centre or a payroll consultant. We file no claims, sell no paperwork service, take no commission and ask for no contact details. For your own record, the INPS contribution statement and decision are what counts.</p>
+    <h2>Funding and data</h2><p>The site is free and needs no sign-up. Calculations run in your browser: the pay, weeks and dates you enter are neither sent nor stored. If there is ever advertising, it will never sit above the simulator and will never sell loans or advice.</p>
+    <h2>Why in English too</h2><p>Every page exists in Italian and English, for people who work in Italy without fluent Italian: NASpI terms (retribuzione di riferimento, settimane utili, decorrenza, patto di servizio) are explained.</p>
+    <h2>Write to us</h2><p>An amount that does not add up, a new circular, a rule that changed: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See also the <a href={route('editorial', lang)}>editorial policy</a> and the <a href={route('terms', lang)}>legal notice</a>.</p>
+    <p class="text-sm text-navy-600">Texts reread on <time datetime={P.retrieved_at}>{d(P.retrieved_at)}</time>.</p>
+  </div>
+</PageLayout>

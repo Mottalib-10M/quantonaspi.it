@@ -1,0 +1,20 @@
+{
+ "accent": "#1A5E45",
+ "symbol": "QN",
+ "variants": [
+  {
+   "file": "og-it.png",
+   "title": "NASpI 2026\nquanto prendi, mese per mese",
+   "subtitle": "Lordo e netto · Durata · Riduzione 3% · Anticipazione",
+   "badge": "D.lgs. 22/2015 e circolare INPS 2026",
+   "brand": "Quanto NASpI"
+  },
+  {
+   "file": "og-en.png",
+   "title": "NASpI 2026\nyour benefit, month by month",
+   "subtitle": "Gross and net · Duration · 3% cut · Lump sum",
+   "badge": "Decree 22/2015 and INPS 2026 circular",
+   "brand": "Quanto NASpI"
+  }
+ ]
+}

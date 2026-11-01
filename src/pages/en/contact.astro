@@ -1,0 +1,22 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import LegalIdentity from '../../components/LegalIdentity.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'en';
+---
+<PageLayout title={`Contact – ${SITE_NAMES[lang]}`} description="Write to the publisher of Quanto NASpI: report a wrong amount or rule, a new INPS circular or a question about the method, or ask how to embed the NASpI simulator." lang={lang} noindex={true} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>Contact</h1>
+    <p>One address, read every week: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. There is no phone line and we call nobody back: this site sells nothing.</p>
+    <h2>Reporting a mistake</h2>
+    <p>For an amount, a duration or a rule, attach the INPS circular or message or the legal text that contradicts the site, or paste the simulator’s share link: it holds your choices and nothing else. Never send us your tax code, your contribution statement or the INPS decision: we do not need them. The procedure is in the <a href={route('editorial', lang)}>editorial policy</a>.</p>
+    <h2>What we cannot do</h2>
+    <p>We have no access to INPS records: not your claim, not your payments, not your contributions. Claim status and official amounts are in your personal area on inps.it and in the INPS Mobile app; for paperwork you can turn to a patronato or the INPS contact centre. We give no advice on individual cases.</p>
+    <h2>Embedding the simulator</h2>
+    <p>Patronati, unions, associations, local media: the simulator can be embedded free as an iframe. The code is on the <a href={route('widget', lang)}>Embed the simulator</a> page.</p>
+    <h2>Publisher</h2>
+    <LegalIdentity lang={lang} />
+    <p>{AUTHOR_NAME} is responsible for the content of {SITE_NAMES[lang]}; full details are in the <a href={route('terms', lang)}>legal notice</a>. Page reviewed on {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>

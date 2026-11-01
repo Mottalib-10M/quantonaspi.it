@@ -1,0 +1,212 @@
+{
+  "_lisezmoi": "Tous les paramètres légaux du site vivent ici, jamais en dur dans les pages (RECETTE §4). Chaque valeur a été relue sur la source citée le jour de retrieved_at. Renommer en params-<année>.json au millésime suivant (circulaire INPS des massimali, publiée fin janvier).",
+  "year": 2026,
+  "retrieved_at": "2026-11-01",
+  "valid_from": "2026-01-01",
+  "valid_to": "2026-12-31",
+  "naspi": {
+    "_fonte": "D.lgs. 22/2015 artt. 3-12 (testo vigente su Normattiva, letto il 2026-11-01) ; circolare INPS n. 4 del 28/01/2026, par. 6.",
+    "retribuzione_riferimento": 1456.72,
+    "importo_massimo": 1584.7,
+    "quota_base": 0.75,
+    "quota_eccedenza": 0.25,
+    "moltiplicatore_settimane": 4.33,
+    "settimane_minime": 13,
+    "anni_riferimento": 4,
+    "settimane_riferimento_max": 208,
+    "riduzione_mensile": 0.03,
+    "riduzione_dal_mese": 6,
+    "riduzione_dal_mese_over": 8,
+    "eta_over": 55,
+    "riduzione_regola_dal": "2022-01-01",
+    "giorni_mese": 30,
+    "domanda_giorni": 68,
+    "decorrenza_giorno": 8,
+    "decorrenza_giusta_causa_giorno": 38,
+    "patto_servizio_giorni": 15,
+    "figurativa_moltiplicatore": 1.4,
+    "dimissioni": {
+      "_fonte": "art. 3, comma 1, lett. c-bis, d.lgs. 22/2015 (art. 1, comma 171, legge 207/2024) ; circolare INPS n. 98 del 5/06/2025.",
+      "dal": "2025-01-01",
+      "settimane_minime": 13,
+      "finestra_mesi": 12
+    },
+    "anticipazione": {
+      "_fonte": "art. 8, commi 1-4 e 3-bis, d.lgs. 22/2015 (art. 1, comma 176, legge 199/2025) ; messaggio INPS n. 1215 del 7/04/2026.",
+      "prima_quota": 0.7,
+      "seconda_quota": 0.3,
+      "due_rate_dal": "2026-01-01",
+      "seconda_entro_mesi": 6,
+      "domanda_giorni": 30
+    },
+    "cumulo": {
+      "_fonte": "artt. 9 e 10 d.lgs. 22/2015 ; soglie: reddito minimo escluso da imposizione (art. 13 TUIR), messaggio INPS n. 1414 del 9/04/2024 ; lavoro occasionale: art. 54-bis DL 50/2017.",
+      "subordinato_soglia": 8500,
+      "autonomo_soglia": 5500,
+      "occasionale_soglia": 5000,
+      "riduzione_quota": 0.8,
+      "sospensione_max_mesi": 6,
+      "comunicazione_giorni": 30
+    }
+  },
+  "irpef": {
+    "_fonte": "TUIR artt. 11 e 13 (testo vigente 2026) ; legge 199/2025 art. 1 comma 3 (33%) ; legge 207/2024 art. 1 commi 4-9 ; DL 3/2020 art. 1 (trattamento integrativo).",
+    "scaglioni": [
+      { "fino_a": 28000, "aliquota": 0.23 },
+      { "fino_a": 50000, "aliquota": 0.33 },
+      { "fino_a": null, "aliquota": 0.43 }
+    ],
+    "detrazione": {
+      "soglia1": 15000,
+      "importo1": 1955,
+      "soglia2": 28000,
+      "base2": 1910,
+      "incremento2": 1190,
+      "soglia3": 50000,
+      "base3": 1910,
+      "maggiorazione_da": 25000,
+      "maggiorazione_a": 35000,
+      "maggiorazione": 65,
+      "giorni_anno": 365
+    },
+    "trattamento_integrativo": {
+      "importo": 1200,
+      "soglia_piena": 15000,
+      "soglia_ridotta": 28000,
+      "riduzione_capienza": 75
+    },
+    "cuneo": {
+      "somma_soglia": 20000,
+      "somma_fasce": [
+        { "fino_a": 8500, "quota": 0.071 },
+        { "fino_a": 15000, "quota": 0.053 },
+        { "fino_a": 20000, "quota": 0.048 }
+      ],
+      "detrazione_da": 20000,
+      "detrazione_piena_fino": 32000,
+      "detrazione_fino": 40000,
+      "detrazione_importo": 1000
+    }
+  },
+  "sources": {
+    "dlgs22": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2015-03-04;22",
+      "label": {
+        "it": "Decreto legislativo 4 marzo 2015, n. 22 (NASpI, artt. 1-14), testo vigente su Normattiva",
+        "en": "Legislative Decree 22 of 4 March 2015 (NASpI, articles 1-14), text in force on Normattiva"
+      }
+    },
+    "circ4": {
+      "url": "https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.01.circolare-numero-4-del-28-01-2026_15147.html",
+      "label": {
+        "it": "INPS, circolare n. 4 del 28 gennaio 2026: importi massimi 2026 (NASpI, par. 6)",
+        "en": "INPS circular 4 of 28 January 2026: 2026 maximum amounts (NASpI, section 6)"
+      }
+    },
+    "circ4pdf": {
+      "url": "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/01/Circolare_15147/Allegati/16539_Circolare-numero-4-del-28-01-2026.pdf",
+      "label": {
+        "it": "INPS, testo della circolare n. 4/2026 (PDF)",
+        "en": "INPS, full text of circular 4/2026 (PDF)"
+      }
+    },
+    "circ98": {
+      "url": "https://servizi2.inps.it/Servizi/CircMessStd/maestro.ashx?idAllegato=16101&flagOriginale=1",
+      "label": {
+        "it": "INPS, circolare n. 98 del 5 giugno 2025: NASpI dopo dimissioni volontarie, requisito delle 13 settimane",
+        "en": "INPS circular 98 of 5 June 2025: NASpI after resigning, the 13-week requirement"
+      }
+    },
+    "mess1215": {
+      "url": "https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.04.messaggio-numero-1215-del-07-04-2026_15231.html",
+      "label": {
+        "it": "INPS, messaggio n. 1215 del 7 aprile 2026: anticipazione NASpI in due rate",
+        "en": "INPS message 1215 of 7 April 2026: the NASpI advance in two instalments"
+      }
+    },
+    "newsAnticipo": {
+      "url": "https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.04.naspi-e-autoimprenditorialit-dal-2026-nuove-regole-di-pagamento.html",
+      "label": {
+        "it": "INPS, NASpI e autoimprenditorialità: dal 2026 nuove regole di pagamento",
+        "en": "INPS, NASpI and self-employment: new payment rules from 2026"
+      }
+    },
+    "mess2829": {
+      "url": "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/09/Circolare_15371/Allegati/16982_Messaggio-numero-2829-del-14-09-2026.pdf",
+      "label": {
+        "it": "INPS, messaggio n. 2829 del 14 settembre 2026: somma non imponibile e ulteriore detrazione sulle prestazioni sostitutive",
+        "en": "INPS message 2829 of 14 September 2026: tax-free sum and extra credit on replacement benefits"
+      }
+    },
+    "scheda": {
+      "url": "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50593.naspi-indennit-mensile-di-disoccupazione.html",
+      "label": {
+        "it": "INPS, scheda NASpI: indennità mensile di disoccupazione",
+        "en": "INPS, NASpI page: monthly unemployment benefit"
+      }
+    },
+    "dossier": {
+      "url": "https://www.inps.it/it/it/inps-comunica/dossier/la-naspi/cos---e-come-funziona-la-naspi.html",
+      "label": {
+        "it": "INPS, dossier: cos’è e come funziona la NASpI",
+        "en": "INPS, explainer: what NASpI is and how it works"
+      }
+    },
+    "l207": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207",
+      "label": {
+        "it": "Legge 30 dicembre 2024, n. 207 (Bilancio 2025), art. 1, commi 4-9 e 171",
+        "en": "Law 207 of 30 December 2024 (2025 Budget), article 1, paragraphs 4-9 and 171"
+      }
+    },
+    "l199": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-12-30;199",
+      "label": {
+        "it": "Legge 30 dicembre 2025, n. 199 (Bilancio 2026), art. 1, commi 3 e 176",
+        "en": "Law 199 of 30 December 2025 (2026 Budget), article 1, paragraphs 3 and 176"
+      }
+    },
+    "l234": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2021-12-30;234",
+      "label": {
+        "it": "Legge 30 dicembre 2021, n. 234 (Bilancio 2022): riduzione dal sesto mese, abolizione delle 30 giornate",
+        "en": "Law 234 of 30 December 2021 (2022 Budget): cut from the sixth month, 30-day rule abolished"
+      }
+    },
+    "tuir": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917",
+      "label": {
+        "it": "TUIR, DPR 22 dicembre 1986, n. 917, artt. 6, 11 e 13",
+        "en": "Italian income tax code (TUIR, Presidential Decree 917/1986), articles 6, 11 and 13"
+      }
+    },
+    "dl3": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2020-02-05;3",
+      "label": {
+        "it": "Decreto-legge 5 febbraio 2020, n. 3, art. 1: trattamento integrativo",
+        "en": "Decree-Law 3 of 5 February 2020, article 1: the trattamento integrativo top-up"
+      }
+    },
+    "l604": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1966-07-15;604",
+      "label": {
+        "it": "Legge 15 luglio 1966, n. 604, art. 7: procedura di conciliazione",
+        "en": "Law 604 of 15 July 1966, article 7: the conciliation procedure"
+      }
+    },
+    "dl50": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2017-04-24;50",
+      "label": {
+        "it": "Decreto-legge 24 aprile 2017, n. 50, art. 54-bis: prestazioni occasionali",
+        "en": "Decree-Law 50 of 24 April 2017, article 54-bis: occasional work"
+      }
+    },
+    "dlgs151": {
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151",
+      "label": {
+        "it": "D.lgs. 26 marzo 2001, n. 151, art. 55: dimissioni nel periodo tutelato",
+        "en": "Legislative Decree 151/2001, article 55: resigning during the protected period"
+      }
+    }
+  }
+}

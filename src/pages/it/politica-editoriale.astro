@@ -1,0 +1,27 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'it';
+---
+<PageLayout title={`Politica editoriale – ${SITE_NAMES[lang]}`} description="Da dove vengono importi, soglie e regole della NASpI pubblicati qui, chi ne risponde, quando vengono riletti e cosa succede quando ci segnali un errore di calcolo." lang={lang} noindex={true} breadcrumbs={[{ label: 'Politica editoriale' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>Politica editoriale e delle correzioni</h1>
+    <p>Un importo sbagliato fa sbagliare il bilancio familiare di mesi; una regola sbagliata fa perdere una domanda o un diritto. Ecco da dove vengono le nostre informazioni e cosa facciamo quando una è sbagliata.</p>
+    <h2>Responsabilità</h2><p>{AUTHOR_NAME} risponde di ogni importo, soglia, regola e calcolo dei simulatori. Un dato che non corrisponde alla sua fonte si segnala a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    <h2>Solo fonti primarie</h2>
+    <ul>
+      <li><strong>il decreto legislativo n. 22 del 2015</strong> e le leggi che lo hanno modificato, letti su Normattiva e in Gazzetta Ufficiale;</li>
+      <li><strong>le circolari e i messaggi dell’INPS</strong>, per gli importi dell’anno e la prassi (decorrenze, soglie di compatibilità, anticipazione), citati con numero e data;</li>
+      <li><strong>il TUIR e le leggi di bilancio</strong> per l’IRPEF, le detrazioni e i bonus fiscali.</li>
+    </ul>
+    <p>Nessuna regola viene da forum, blog o articoli di stampa. Quando una scheda dell’INPS riporta ancora importi di anni passati, prevale la circolare più recente, e lo diciamo.</p>
+    <h2>Stime dichiarate come stime</h2><p>L’importo lordo segue la formula di legge. Il netto è una stima: l’INPS trattiene l’IRPEF mese per mese con i dati che ha, e il conto definitivo si fa a fine anno. Lo scriviamo accanto a ogni netto, con ciò che il calcolo esclude.</p>
+    <h2>Controlli prima della pubblicazione</h2><p>Soglia e importo massimo dell’anno, durata, riduzione del 3%, decorrenza, requisiti, anticipazione, cumulo e IRPEF sono test automatici, che comprendono l’esempio di riduzione della circolare INPS n. 94 del 2015; un aggiornamento che li fa fallire viene bloccato.</p>
+    <h2>Aggiornamenti</h2><p>Ogni anno, a fine gennaio, l’INPS pubblica i nuovi importi: si correggono i parametri, si rieseguono i test, si ripubblica. Lo stesso accade a ogni legge o circolare che cambia una regola. La data dell’ultima rilettura è scritta in ogni pagina.</p>
+    <h2>Gestione degli errori</h2>
+    <ol><li>Verifica sul testo ufficiale.</li><li>Parametri o codice corretti, un test aggiunto.</li><li>Nuova data sulle pagine interessate.</li></ol>
+    <h2>Indipendenza</h2><p>Nessun legame commerciale con patronati, CAF, consulenti del lavoro, avvocati o finanziarie. Nessun link sponsorizzato nei testi. Un eventuale rapporto commerciale verrebbe dichiarato chiaramente.</p>
+    <p>Vedi anche il <a href={route('method', lang)}>metodo</a>. Versione: {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>
