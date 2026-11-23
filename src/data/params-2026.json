@@ -89,6 +89,7 @@
     }
   },
   "sources": {
+    "ddl2027": { "url": "https://documenti.camera.it/leg19/dossier/testi/ID0016vol1.htm", "label": { "it": "Camera dei deputati, dossier sul disegno di legge di bilancio 2027 (A.C. 3174-bis), 9 novembre 2026", "en": "Chamber of Deputies, briefing on the 2027 budget bill (A.C. 3174-bis), 9 November 2026" } },
     "dlgs22": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2015-03-04;22",
       "label": {
