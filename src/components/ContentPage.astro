@@ -48,6 +48,7 @@ const miniHref = ROUTES.some((r) => r.id === cible) && cible !== page.id ? route
   </section>
   <article>
     <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-4" />
+    <p data-chrome class="mb-3 text-sm text-navy-700">{lang === 'it' ? 'La NASpI è l’indennità di disoccupazione pagata dall’INPS. Questo sito non è l’INPS: il calcolo è gratuito e indicativo.' : 'NASpI is the unemployment benefit paid by INPS. This site is not INPS: the calculation is free and indicative.'}</p>
     <p class="mb-8 text-sm text-navy-600">{ui.reviewedBy} <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
     <div class="prose prose-slate max-w-none">
       {parts.map((p, i) => i % 2 === 0 ? <Fragment set:html={p} /> : <div class="mini-bloc"><MiniSim client:load kind={p} lang={lang} href={miniHref} /></div>)}

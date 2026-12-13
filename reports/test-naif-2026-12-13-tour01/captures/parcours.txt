@@ -1,0 +1,12 @@
+01 / → /it/
+02 menu ☰ ouvert (rubriques dépliées)
+01 même page, replis ouverts (« 01-accueil-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+03 /it/ → /it/?r=24000&u=anno&s=180&e=45&c=2026-12-13 (gestes : taper=#home-r=24000 · taper=#home-s=180 · taper=#home-e=45)
+03 même page, replis ouverts (« 03-it-24000-180-45-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+04 /it/naspi-fine-contratto-a-termine/ → /it/naspi-fine-contratto-a-termine/?r=17000&u=anno&s=40&e=24&c=2026-12-13 (gestes : taper=#outil-naspi-fine-contratto-r=17000 · taper=#outil-naspi-fine-contratto-s=40 · taper=#outil-naspi-fine-contratto-e=24)
+04 même page, replis ouverts (« 04-it-naspi-fine-contratto-a-termine-17000-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+05 /it/naspi-over-55/ → /it/naspi-over-55/?r=30000&u=anno&s=208&e=61&c=2026-12-13 (gestes : taper=#outil-naspi-over-55-r=30000 · taper=#outil-naspi-over-55-s=208 · taper=#outil-naspi-over-55-e=61)
+05 même page, replis ouverts (« 05-it-naspi-over-55-30000-208-61-replis-… »)

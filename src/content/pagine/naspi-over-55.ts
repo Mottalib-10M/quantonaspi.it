@@ -31,7 +31,7 @@ export default defineGuide({
     card: 'Il taglio che parte dall’ottavo mese, l’età che conta è quella della domanda, e quando la NASpI cede il passo alla pensione.',
     title: 'NASpI over 55: la riduzione parte dall’ottavo mese, calcolo',
     description: 'NASpI over 55 nel 2026: chi ha 55 anni alla domanda ha il taglio del 3% dall’ottavo mese invece che dal sesto. Calcola quanto vale e quando arriva la pensione.',
-    h1: 'NASpI over 55: due mesi in più a importo pieno',
+    h1: 'NASpI over 55: importo pieno per 7 mesi invece di 5',
     intro: 'Per gli over 55 la NASpI dura come per tutti, ma cala più tardi. Inserisci età, stipendio e settimane: il calendario mostra l’importo di ogni mese, con il taglio che parte dall’ottavo.',
     resume: (h) => {
       const d = due(h, 1900);
@@ -65,7 +65,7 @@ ${tabella(h, true)}
     card: 'The cut starts in month eight, the age that counts is your age when you apply, and when your pension takes over.',
     title: 'NASpI over 55 in Italy: the cut starts in month eight',
     description: 'NASpI over 55 in Italy for 2026: if you are 55 when you apply, the 3% monthly cut starts in the eighth month instead of the sixth. See what it is worth for you.',
-    h1: 'NASpI over 55: two more months at the full rate',
+    h1: 'NASpI over 55: full amount for 7 months instead of 5',
     intro: 'Over 55 in Italy, NASpI lasts as long as for anyone else but starts falling later. Enter your age, pay and weeks: the calendar shows each month’s amount, with the cut from month eight.',
     resume: (h) => {
       const d = due(h, 1900);

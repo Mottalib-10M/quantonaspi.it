@@ -55,50 +55,60 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
   const form = (
     <>
       <Row2>
-        <NumberField lang={l} id={`${id}-r`} label={unita === 'anno' ? T(l, 'Retribuzione lorda annua (RAL)', 'Gross annual pay (RAL)') : T(l, 'Retribuzione media mensile', 'Average monthly pay')} value={importo} onChange={setImporto} unit="€" max={2_000_000}
-          help={unita === 'anno' ? T(l, 'Tredicesima compresa', 'Including the 13th month') : T(l, 'Imponibile INPS dei 4 anni / settimane × 4,33', 'INPS-taxable pay of 4 years / weeks × 4.33')} />
+        <NumberField lang={l} id={`${id}-r`} label={unita === 'anno' ? T(l, 'Stipendio lordo di un anno (RAL)', 'Gross pay for a year (RAL)') : T(l, 'Retribuzione media mensile', 'Average monthly pay')} value={importo} onChange={setImporto} unit="€" max={2_000_000}
+          help={unita === 'anno' ? T(l, 'Anno intero, tredicesima compresa. Non è il netto che arriva in banca.', 'Full year, 13th month included. Not the net pay that reaches your bank.') : T(l, 'Imponibile INPS dei 4 anni / settimane × 4,33', 'INPS-taxable pay of 4 years / weeks × 4.33')} />
         <SelectField id={`${id}-u`} label={T(l, 'La cifra è', 'The figure is')} value={unita} onChange={(x) => { const v = x as 'anno' | 'mese'; if (v !== unita) setImporto(v === 'mese' ? Math.round(mediaDaRal(importo)) : Math.round((importo / P.naspi.moltiplicatore_settimane) * 52)); setUnita(v); }}
-          options={[{ value: 'anno', label: T(l, 'All’anno (RAL)', 'Per year (RAL)') }, { value: 'mese', label: T(l, 'Media mensile INPS', 'INPS monthly average') }]} />
+          options={[{ value: 'anno', label: T(l, 'Il lordo di un anno', 'Gross pay for a year') }, { value: 'mese', label: T(l, 'La media mensile INPS', 'The INPS monthly average') }]} help={T(l, 'Lascia così, salvo se conosci già la media calcolata dall’INPS.', 'Leave as is, unless you already know the average INPS worked out.')} />
       </Row2>
       <Row2>
         <NumberField lang={l} id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600}
           help={sett > P.naspi.settimane_riferimento_max ? T(l, `${num(P.naspi.settimane_riferimento_max, l)} retenute su ${num(sett, l)}: contano solo 4 anni`, `${num(P.naspi.settimane_riferimento_max, l)} counted out of ${num(sett, l)}: only 4 years count`) : T(l, 'Un anno pieno vale 52 settimane', 'A full year is 52 weeks')} />
         <NumberField lang={l} id={`${id}-e`} label={T(l, 'Età alla domanda', 'Age when you apply')} value={eta} onChange={setEta} unit={T(l, 'anni', 'years')} max={120}
-          help={T(l, `Da ${num(P.naspi.eta_over, l)} anni il taglio parte dall’${num(P.naspi.riduzione_dal_mese_over, l)}° mese`, `From ${num(P.naspi.eta_over, l)} the cut starts in month ${num(P.naspi.riduzione_dal_mese_over, l)}`)} />
+          help={T(l, `Da ${num(P.naspi.eta_over, l)} anni l’importo cala più tardi`, `From ${num(P.naspi.eta_over, l)} the amount falls later`)} />
       </Row2>
       <Row2>
-        <DateField id={`${id}-c`} label={T(l, 'Ultimo giorno di lavoro', 'Last day of work')} value={fine} onChange={setFine} help={T(l, `La NASpI parte dall’${num(P.naspi.decorrenza_giorno, l)}° giorno se fai domanda entro allora`, `NASpI starts on day ${num(P.naspi.decorrenza_giorno, l)} if you apply by then`)} />
-        <NumberField lang={l} id={`${id}-g`} label={T(l, 'Settimane già indennizzate', 'Weeks already paid out')} value={gia} onChange={setGia} max={600} help={T(l, 'Da una NASpI precedente negli stessi 4 anni', 'By an earlier NASpI in the same 4 years')} />
+        <DateField id={`${id}-c`} label={T(l, 'Ultimo giorno di lavoro', 'Last day of work')} value={fine} onChange={setFine} help={T(l, 'C’è la data di oggi: metti la tua', 'It shows today: enter yours')} />
+        <NumberField lang={l} id={`${id}-g`} label={T(l, 'Settimane di NASpI già avute', 'NASpI weeks already received')} value={gia} onChange={setGia} max={600} help={T(l, 'Negli stessi 4 anni. Se nessuna, lascia 0.', 'In the same 4 years. If none, leave 0.')} />
       </Row2>
     </>
   );
 
+  // Le net d'abord (testeurs du 2026-12-13) : c'est ce que la personne touche ; le brut et la baisse sont dits dessous.
+  const ultimo = nm[nm.length - 1];
+  const nettoUltimo = ultimo ? (ultimo.netto * P.naspi.giorni_mese) / ultimo.giorni : 0;
+  const cala = meseRid ? T(l, `Poi cala del ${pct(P.naspi.riduzione_mensile, l, 0)} ogni mese, dal ${dts(meseRid.dal, l)}.`, `It then falls by ${pct(P.naspi.riduzione_mensile, l, 0)} every month, from ${dts(meseRid.dal, l)}.`) : T(l, 'Nessun taglio: finisce prima.', 'No cut: it ends before that.');
+  const alMese = T(l, `circa ${eur(primoNetto, l, 0)} netti`, `about ${eur(primoNetto, l, 0)} net`);
   const head = sotto
     ? <Head label={T(l, 'NASpI', 'NASpI')} value={T(l, 'Non spetta', 'Not due')} sub={T(l, `Servono almeno ${num(P.naspi.settimane_minime, l)} settimane di contributi nei 4 anni`, `You need at least ${num(P.naspi.settimane_minime, l)} weeks of contributions in the 4 years`)} />
-    : vista === 'netto' ? <Head label={T(l, 'NASpI netta del primo mese', 'Net NASpI, first month')} value={eur(primoNetto, l)} sub={T(l, `Lordo ${eur(s.importo, l)}, IRPEF stimata ${eur(nm[0]?.irpef ?? 0, l)}`, `Gross ${eur(s.importo, l)}, estimated tax ${eur(nm[0]?.irpef ?? 0, l)}`)} />
-    : vista === 'durata' ? <Head label={T(l, 'Durata della NASpI', 'NASpI duration')} value={durataTxt} sub={s.fine ? T(l, `${num(s.durata.giorni, l)} giorni, dal ${dts(dec, l)} al ${dts(s.fine, l)}`, `${num(s.durata.giorni, l)} days, from ${dts(dec, l)} to ${dts(s.fine, l)}`) : undefined} />
-    : vista === 'calendario' ? <Head label={T(l, 'Totale lordo di tutta la NASpI', 'Gross total of the whole NASpI')} value={eur(s.totale, l, 0)} sub={T(l, `In ${durataTxt}, netto stimato ${eur(s.net.totaleNetto, l, 0)}`, `Over ${durataTxt}, estimated net ${eur(s.net.totaleNetto, l, 0)}`)} />
-    : <Head label={T(l, 'NASpI lorda del primo mese', 'Gross NASpI, first month')} value={eur(s.importo, l)} sub={T(l, `Netto stimato ${eur(primoNetto, l)} · per ${durataTxt}`, `Estimated net ${eur(primoNetto, l)} · for ${durataTxt}`)} />;
+    : vista === 'durata' ? <Head label={T(l, 'La tua NASpI dura', 'Your NASpI lasts')} value={durataTxt} rappel={T(l, `${durataTxt}, ${alMese} al mese`, `${durataTxt}, ${alMese} a month`)} sub={`${T(l, `All’inizio ${alMese} al mese`, `At first ${alMese} a month`)}. ${s.fine ? T(l, `Dal ${dts(dec, l)} al ${dts(s.fine, l)}.`, `From ${dts(dec, l)} to ${dts(s.fine, l)}.`) : ''}`} />
+    : <Head label={T(l, 'NASpI netta stimata, al mese', 'Estimated net NASpI, a month')} value={T(l, `circa ${eur(primoNetto, l, 0)}`, `about ${eur(primoNetto, l, 0)}`)} sub={`${T(l, `Per ${durataTxt}.`, `For ${durataTxt}.`)} ${cala}`} />;
 
   const result = (
     <>
       {head}
       {!sotto && (
-        <Rows rows={[
-          [T(l, 'Retribuzione media mensile', 'Average monthly pay'), eur(s.media, l)],
-          [REGOLA[s.regola][l], eur(s.importo, l), true],
-          [T(l, 'Netto stimato del primo mese', 'Estimated net, first month'), eur(primoNetto, l)],
-          [T(l, 'Durata', 'Duration'), `${num(s.durata.giorni, l)} ${T(l, 'giorni', 'days')}`],
-          [T(l, `Poi cala del ${pct(P.naspi.riduzione_mensile, l, 0)} al mese, a partire dal`, `Then it falls by ${pct(P.naspi.riduzione_mensile, l, 0)} a month, starting on`), meseRid ? dts(meseRid.dal, l) : T(l, 'non scatta', 'never reached')],
-          [T(l, 'Totale lordo', 'Gross total'), eur(s.totale, l, 0)],
-          [T(l, 'Totale netto stimato', 'Estimated net total'), eur(s.net.totaleNetto, l, 0), true],
-          ...(s.net.bonus > 0 ? [[T(l, 'Bonus fiscali stimati (pagati a parte)', 'Estimated tax top-ups (paid separately)'), eur(s.net.bonus, l, 0)] as [string, string]] : []),
+        <><Rows rows={[
+          [T(l, 'NASpI lorda al mese, prima delle tasse', 'Gross NASpI a month, before tax'), eur(s.importo, l)],
+          [T(l, 'Netto stimato del primo mese', 'Estimated net, first month'), eur(primoNetto, l), true],
+          ...(meseRid ? [[T(l, 'Netto stimato nell’ultimo mese', 'Estimated net in the last month'), eur(nettoUltimo, l)] as [string, string]] : []),
+          [T(l, 'Totale netto stimato, su tutta la durata', 'Estimated net total, whole duration'), eur(s.net.totaleNetto, l, 0), true],
         ]} />
+        <details className="mt-3 border-t border-navy-200 pt-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-accent-700">{T(l, 'Vedi come si arriva a queste cifre', 'See how these figures are reached')}</summary>
+          <Rows rows={[
+            [T(l, 'Retribuzione media mensile', 'Average monthly pay'), eur(s.media, l)],
+            [REGOLA[s.regola][l], eur(s.importo, l)],
+            [T(l, 'Durata', 'Duration'), `${num(s.durata.giorni, l)} ${T(l, 'giorni', 'days')}`],
+            [T(l, 'Totale lordo', 'Gross total'), eur(s.totale, l, 0)],
+            ...(s.net.bonus > 0 ? [[T(l, 'Bonus fiscali stimati, non compresi nel netto', 'Estimated tax top-ups, not in the net figure'), eur(s.net.bonus, l, 0)] as [string, string]] : []),
+          ]} />
+          {s.net.bonus > 0 && <Note>{T(l, 'I bonus sono il trattamento integrativo e la somma non imponibile. La somma non imponibile la paga l’INPS in automatico, con un accredito separato.', 'The top-ups are the trattamento integrativo and the tax-free sum. INPS pays the tax-free sum automatically, as a separate payment.')}</Note>}
+        </details></>
       )}
       {s.regola === 'massimale' && !sotto && <Note>{T(l, `Il calcolo darebbe ${eur(s.importo + s.tagliato, l)}: la circolare INPS n. 4/2026 ferma la NASpI a ${eur(P.naspi.importo_massimo, l)}.`, `The formula would give ${eur(s.importo + s.tagliato, l)}: INPS circular 4/2026 caps NASpI at ${eur(P.naspi.importo_massimo, l)}.`)}</Note>}
       {s.durata.esclusePerLimite > 0 && <Note>{T(l, `${num(s.durata.esclusePerLimite, l)} settimane sono oltre i 4 anni e non contano.`, `${num(s.durata.esclusePerLimite, l)} weeks fall outside the 4 years and do not count.`)}</Note>}
       <Note>{T(l, 'Netto: IRPEF 2026 con la detrazione per lavoro dipendente, senza addizionali regionali e comunali né detrazioni per familiari.', 'Net: 2026 income tax with the employee tax credit, before regional and municipal surcharges and family credits.')}</Note>
-      <EtapeSuivante texte={T(l, 'Fai domanda all’INPS entro 68 giorni dalla fine del lavoro.', 'Apply to INPS within 68 days of the end of your job.')} />
+      <EtapeSuivante texte={T(l, `Fai domanda all’INPS entro il ${dts(addDays(fine, P.naspi.domanda_giorni), l)}, ${num(P.naspi.domanda_giorni, l)} giorni dopo l’ultimo giorno di lavoro.`, `Apply to INPS by ${dts(addDays(fine, P.naspi.domanda_giorni), l)}, ${num(P.naspi.domanda_giorni, l)} days after your last day of work.`)} lien={[T(l, 'Come fare domanda →', 'How to apply →'), T(l, '/it/domanda-naspi/', '/en/naspi-claim/')]} />
       <MethodLink href={methodHref} lang={l} />
     </>
   );
@@ -107,23 +117,23 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
   const below = !sotto && s.mesi.length > 0 ? (
     <details className="mt-6" open={aperto}>
       <summary className="cursor-pointer text-sm font-semibold text-accent-700">{T(l, 'Il calendario mese per mese', 'The month-by-month calendar')}</summary>
-      <div className="mt-3 overflow-x-auto">
+      <div data-calendario className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="border-b border-navy-300 bg-navy-50 text-left">
             <th scope="col" className="px-2 py-2">{T(l, 'Mese', 'Month')}</th>
-            <th scope="col" className="px-2 py-2">{T(l, 'Periodo', 'Period')}</th>
-            <th scope="col" className="px-2 py-2 text-right">{T(l, 'Coefficiente', 'Factor')}</th>
+            <th scope="col" className="px-2 py-2">{T(l, 'Dal', 'From')}</th>
+            <th scope="col" className="solo-largo px-2 py-2 text-right">{T(l, 'Coefficiente', 'Factor')}</th>
             <th scope="col" className="px-2 py-2 text-right">{T(l, 'Lordo', 'Gross')}</th>
-            <th scope="col" className="px-2 py-2 text-right">{T(l, 'Netto stimato', 'Est. net')}</th>
+            <th scope="col" className="px-2 py-2 text-right">{T(l, 'Netto', 'Net')}</th>
           </tr></thead>
           <tbody>
             {nm.map((m) => (
               <tr key={m.k} className="border-b border-navy-100">
                 <td className="tabular-nums px-2 py-1.5">{num(m.k, l)}</td>
-                <td className="tabular-nums px-2 py-1.5">{dts(m.dal, l)} → {dts(m.al, l)}</td>
-                <td className="tabular-nums px-2 py-1.5 text-right">{pct(m.coeff, l, 1)}</td>
-                <td className="tabular-nums px-2 py-1.5 text-right">{eur(m.lordo, l)}</td>
-                <td className="tabular-nums px-2 py-1.5 text-right">{eur(m.netto, l)}</td>
+                <td className="tabular-nums px-2 py-1.5">{dts(m.dal, l)}<span className="solo-largo"> → {dts(m.al, l)}</span></td>
+                <td className="solo-largo tabular-nums px-2 py-1.5 text-right">{pct(m.coeff, l, 1)}</td>
+                <td className="tabular-nums px-2 py-1.5 whitespace-nowrap text-right">{eur(m.lordo, l)}</td>
+                <td className="tabular-nums px-2 py-1.5 whitespace-nowrap text-right font-semibold">{eur(m.netto, l)}</td>
               </tr>
             ))}
           </tbody>

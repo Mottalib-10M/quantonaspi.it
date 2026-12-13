@@ -146,3 +146,8 @@ main td[data-long] { text-align: left; }
 /* Mini-simulateur dans un texte : les marges des paragraphes (.prose p) ne s'y appliquent pas. */
 .prose .rechner-mini p:not([data-exemple], [data-ensuite]) { margin-block: 0; }
 .prose .rechner-mini form { margin-top: 0; }
+/* Calendrier mois par mois au téléphone : mois, date de début, brut, net ; jamais coupé à droite (testeurs du 2026-12-13). */
+@media (max-width: 767px) {
+  [data-calendario] .solo-largo { display: none !important; }
+  [data-calendario] :is(td, th) { padding-inline: .25rem !important; }
+}
