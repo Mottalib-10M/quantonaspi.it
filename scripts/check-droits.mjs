@@ -21,7 +21,8 @@
  *   c. Aucun lien web.archive.org entouré du mot « official / officiel / ufficiale… »
  *      sans « archive / archived / archivée / copia archiviata… » à proximité.
  *   d. Si le site cite une licence OGL, CC BY ou une donnée INE, le pied de page de chaque
- *      page porte la phrase d'attribution et le lien vers la licence.
+ *      page porte la phrase d'attribution et le lien vers la licence. Le crédit d'une photo
+ *      (<figcaption>, ou élément marqué data-credit-photo) n'est pas une donnée : ignoré ici.
  *   e. Une promesse de mise à jour automatique ou régulière (« every working day »,
  *      « chaque semaine », « automatically », « aucune valeur saisie à la main »,
  *      « every value is compared »…) n'apparaît que si le site a un workflow planifié
@@ -53,6 +54,9 @@ const decode = (s) => s
   .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m);
 const sansCode = (h) => h.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ');
 const texte = (h) => decode(sansCode(h).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+// Crédit d'une photo (légende <figcaption>, ou bloc marqué data-credit-photo) : attribution faite sur place, à côté de
+// l'image ; ce n'est pas une donnée sous licence qui demanderait la phrase du pied de page (2026-12-12, elettricaconviene.it).
+const sansCredits = (h) => h.replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, ' ').replace(/<(p|span|small|div)\b[^>]*\bdata-credit-photo\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
 
 // ----- motifs -------------------------------------------------------------------------
 const hote = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
@@ -174,7 +178,8 @@ const LICENCES = {
   'CC BY': {
     cite: (t, h) => /\bCC[ -]BY\b|Creative Commons Attribution/i.test(t) || /href="[^"]*creativecommons\.org\/licenses\/by\//i.test(h),
     phrase: (ft) => /\bCC[ -]BY\b|Creative Commons/i.test(ft),
-    lien: (fh) => /href="[^"]*creativecommons\.org\/licenses\/by\//i.test(fh),
+    // CC BY-SA (photos Wikimedia Commons, 2026-12-12 elektroautoliste.de) : même obligation d'attribution, lien by-sa/ accepté.
+    lien: (fh) => /href="[^"]*creativecommons\.org\/licenses\/by(-sa)?\//i.test(fh),
     attendu: 'producteur + jeu de données + « CC BY x.y » avec lien creativecommons.org/licenses/by/… + « adapté / calculs Radif Partners »',
   },
   INE: {
@@ -219,7 +224,8 @@ for (const { rel, h, t } of pages) {
       }
     }
   }
-  for (const [nom, L] of Object.entries(LICENCES)) if (L.cite(t, sansCode(h))) licencesCitees.add(nom);
+  const hc = sansCredits(h);
+  for (const [nom, L] of Object.entries(LICENCES)) if (L.cite(texte(hc), sansCode(hc))) licencesCitees.add(nom);
 }
 
 for (const nom of licencesCitees) {

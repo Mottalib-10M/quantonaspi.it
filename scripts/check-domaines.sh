@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lancé par zsh (« zsh check-domaines.sh »), $0 vaut le nom de la fonction : on repasse sous bash (2026-10-24).
 [ -z "$BASH_VERSION" ] && exec bash "$0" "$@"
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"  # readlink : appelé via le lien _trame/check-domaines.sh (2026-11-13)
 # Disponibilité de domaines, interrogée au serveur whois du registre (RECETTE §16.1).
 # Usage : check-domaines.sh domaine1.tld domaine2.tld …
 # Toujours lancer d'abord sur un domaine connu pris (ex. google.com) : il doit répondre « pris ».

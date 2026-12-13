@@ -48,7 +48,7 @@ export default defineGuide({
       const k1 = h.P.naspi.riduzione_dal_mese;
       const prima = s.mesi.slice(0, k1 - 1).reduce((t, m) => t + m.lordo, 0);
       const senza = s.importo * s.durata.giorni / h.P.naspi.giorni_mese;
-      return `<h2>Come funziona il taglio mese per mese</h2>
+      return `<h2>Riduzione NASpI del 3% al mese: come funziona</h2>
 <p>L’${h.src('dlgs22', 'articolo 4, comma 3, del d.lgs. n. 22 del 2015')} non parla di una riduzione unica ma di un taglio che si ripete ogni mese. Nei primi ${h.num(k1 - 1)} mesi di fruizione ricevi l’importo intero. Dal primo giorno del ${h.num(k1)}° mese l’importo è il ${h.pct(1 - h.P.naspi.riduzione_mensile, 0)} di quello precedente, il mese dopo il ${h.pct(1 - h.P.naspi.riduzione_mensile, 0)} di quel valore già ridotto, e così via. Il coefficiente della tabella è proprio questo: il numero per cui moltiplicare l’importo del primo mese. Il mese di fruizione si conta dal primo giorno di NASpI; il simulatore usa periodi di trenta giorni, che possono non coincidere con il mese del calendario.</p>
 <h2>L’effetto su due anni di NASpI</h2>
 <p>Prendiamo una retribuzione media di ${h.eur(MEDIA)} e la durata massima. L’importo iniziale è di ${h.eur(s.importo, 2)} lordi al mese. Nei primi ${h.num(k1 - 1)} mesi entrano ${h.eur(prima, 2)}. Sull’intera durata la NASpI vale ${h.eur(s.totale, 2)}; senza nessun taglio varrebbe ${h.eur(senza, 2)}, quindi la riduzione costa ${h.eur(senza - s.totale, 2)} in tutto. La tabella mostra il valore del mese in alcuni punti della durata.</p>
@@ -83,7 +83,7 @@ ${tabella(h, true)}
       const k1 = h.P.naspi.riduzione_dal_mese;
       const prima = s.mesi.slice(0, k1 - 1).reduce((t, m) => t + m.lordo, 0);
       const senza = s.importo * s.durata.giorni / h.P.naspi.giorni_mese;
-      return `<h2>How the cut works, month after month</h2>
+      return `<h2>The NASpI monthly reduction: how it works</h2>
 <p>${h.src('dlgs22', 'Article 4(3) of Legislative Decree 22 of 2015')} does not describe a one-off reduction but a cut repeated every month. For the first ${h.num(k1 - 1)} months of payment you get the full amount. From the first day of month ${h.num(k1)} you get ${h.pct(1 - h.P.naspi.riduzione_mensile, 0)} of the previous month, the month after ${h.pct(1 - h.P.naspi.riduzione_mensile, 0)} of that already reduced figure, and so on. The factor in the table is exactly that: the number you multiply the first month’s amount by. Benefit months run from your first day of NASpI; the simulator uses thirty-day periods, which may not match calendar months.</p>
 <h2>What the cut costs over two years</h2>
 <p>Take average pay of ${h.eur(MEDIA)} and the maximum duration. The opening amount is ${h.eur(s.importo, 2)} gross a month. The first ${h.num(k1 - 1)} months bring in ${h.eur(prima, 2)}. Over the whole claim NASpI is worth ${h.eur(s.totale, 2)}; with no cut at all it would be ${h.eur(senza, 2)}, so the reduction takes ${h.eur(senza - s.totale, 2)} off in total. The table gives the monthly value at several points along the way.</p>

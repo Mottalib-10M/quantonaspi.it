@@ -181,3 +181,5 @@ for f, d in sorted(pages.items()):
 
 multilingues = sum(1 for d in pages.values() if d["alternates"])
 print(f"{site} : {len(pages)} pages, {multilingues} avec hreflang, {signale} à corriger")
+# Code 1 s'il reste un défaut (même raison que check-seo, 2026-11-13).
+sys.exit(1 if signale else 0)

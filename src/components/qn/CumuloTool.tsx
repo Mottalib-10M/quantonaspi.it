@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
-import { Shell, Head, Rows, Note, MethodLink, Row2 } from '../calc/kit';
+import { Shell, Head, Rows, Note, EtapeSuivante, MethodLink, Row2 } from '../calc/kit';
 import { cumulo, type TipoLavoro } from '../../lib/engine/index';
 import { P } from '../../lib/engine/params';
 import { readParams, updateURL } from '../../lib/url-state';
@@ -45,11 +45,11 @@ export default function CumuloTool({ lang: l, id = 'cumulo', methodHref, default
     <>
       <SelectField id={`${id}-t`} label={T(l, 'Che lavoro inizi durante la NASpI', 'What work you start on NASpI')} value={tipo} onChange={(x) => setTipo(x as TipoLavoro)} options={tipi.map((t) => ({ value: t, label: TIPO[t][l] }))} />
       <Row2>
-        <NumberField id={`${id}-r`} label={tipo === 'autonomo' ? T(l, 'Reddito annuo previsto (utile)', 'Expected yearly income (profit)') : T(l, 'Reddito annuo previsto (lordo)', 'Expected yearly pay (gross)')} value={reddito} onChange={setReddito} unit="€" max={1_000_000}
+        <NumberField lang={l} id={`${id}-r`} label={tipo === 'autonomo' ? T(l, 'Reddito annuo previsto (utile)', 'Expected yearly income (profit)') : T(l, 'Reddito annuo previsto (lordo)', 'Expected yearly pay (gross)')} value={reddito} onChange={setReddito} unit="€" max={1_000_000}
           help={T(l, `Soglia: ${eur0(c.soglia, l)} l’anno`, `Threshold: ${eur0(c.soglia, l)} a year`)} />
-        <NumberField id={`${id}-n`} label={T(l, 'NASpI mensile attuale', 'Current monthly NASpI')} value={naspi} onChange={setNaspi} unit="€" decimals={2} max={P.naspi.importo_massimo} help={T(l, 'L’importo lordo del tuo ultimo pagamento', 'The gross amount of your last payment')} />
+        <NumberField lang={l} id={`${id}-n`} label={T(l, 'NASpI mensile attuale', 'Current monthly NASpI')} value={naspi} onChange={setNaspi} unit="€" decimals={2} max={P.naspi.importo_massimo} help={T(l, 'L’importo lordo del tuo ultimo pagamento', 'The gross amount of your last payment')} />
       </Row2>
-      {tipo === 'subordinato' && <NumberField id={`${id}-m`} label={T(l, 'Durata del contratto', 'Length of the contract')} value={mesi} onChange={setMesi} unit={T(l, 'mesi', 'months')} max={600} help={T(l, `Fino a ${num(C.sospensione_max_mesi, l)} mesi la NASpI si sospende invece di decadere`, `Up to ${num(C.sospensione_max_mesi, l)} months NASpI is suspended instead of lost`)} />}
+      {tipo === 'subordinato' && <NumberField lang={l} id={`${id}-m`} label={T(l, 'Durata del contratto', 'Length of the contract')} value={mesi} onChange={setMesi} unit={T(l, 'mesi', 'months')} max={600} help={T(l, `Fino a ${num(C.sospensione_max_mesi, l)} mesi la NASpI si sospende invece di decadere`, `Up to ${num(C.sospensione_max_mesi, l)} months NASpI is suspended instead of lost`)} />}
     </>
   );
   const result = (
@@ -63,8 +63,9 @@ export default function CumuloTool({ lang: l, id = 'cumulo', methodHref, default
       {c.esito === 'ridotta' && <Note>{T(l, `La riduzione è l’${pct(C.riduzione_quota, l, 0)} del reddito previsto, rapportato ai mesi tra l’inizio del lavoro e la fine della NASpI o dell’anno. Il reddito va comunicato all’INPS entro ${num(C.comunicazione_giorni, l)} giorni con il modulo NASpI-Com, anche se è zero.`, `The cut is ${pct(C.riduzione_quota, l, 0)} of the expected income, spread over the months between the start of the work and the end of NASpI or of the year. Report the income to INPS within ${num(C.comunicazione_giorni, l)} days on the NASpI-Com form, even if it is zero.`)}</Note>}
       {c.esito === 'decade' && tipo === 'subordinato' && <Note>{T(l, `Un contratto di più di ${num(C.sospensione_max_mesi, l)} mesi con un reddito oltre la soglia fa perdere la NASpI. I contributi del nuovo lavoro serviranno a una NASpI futura.`, `A contract of more than ${num(C.sospensione_max_mesi, l)} months with pay above the threshold ends NASpI. The new job’s contributions will count towards a future NASpI.`)}</Note>}
       {c.esito === 'sospesa' && <Note>{T(l, 'La sospensione è d’ufficio: le settimane di NASpI non godute restano, e i contributi del contratto contano per una NASpI futura.', 'The suspension is automatic: unused NASpI weeks are kept, and the contract’s contributions count for a future NASpI.')}</Note>}
+      {tipo !== 'occasionale' && <EtapeSuivante texte={T(l, `Comunica il reddito previsto all’INPS entro ${num(C.comunicazione_giorni, l)} giorni, con il servizio NASpI-Com.`, `Tell INPS your expected income within ${num(C.comunicazione_giorni, l)} days, with the NASpI-Com service.`)} />}
       <MethodLink href={methodHref} lang={l} />
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  return <Shell id={id} lang={l} suppose={T(l, `Esempio: ${eur0(defaultReddito, l)} all’anno di lavoro, NASpI di ${eur0(defaultNaspi, l)} al mese`, `Example: ${eur0(defaultReddito, l)} a year from work, NASpI of ${eur0(defaultNaspi, l)} a month`)} form={form} result={result} />;
 }

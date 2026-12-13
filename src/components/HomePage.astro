@@ -39,12 +39,14 @@ const cifre = [
 const cats = navCategories(lang);
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources}>
-  <header class="mb-3">
-    <h1 style="hyphens: manual" class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
-    <p class="mt-2 text-base text-navy-700 max-sm:text-[0.95rem] sm:text-lg">{x.intro}</p>
-  </header>
-  <div data-outil><SimTool client:load lang={lang} id="home" today={BUILD_TODAY} methodHref={route('method', lang)} /></div>
-  <Clamp text={resume} lang={lang} id="clamp-home" sentences={2} class="mt-4" />
+  <section slot="hero" class="bg-accent-500">
+    <div class="mx-auto max-w-6xl px-4 pb-6 pt-4">
+      <h1 style="hyphens: manual" class="text-[1.75rem] font-bold text-white max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+      <p class="mt-2 text-base text-white max-sm:text-[0.95rem] sm:text-lg">{x.intro}</p>
+      <div data-outil class="mt-4 rounded-xl border-t-[6px] border-[#CE2B37] bg-white text-navy-900"><SimTool client:load lang={lang} id="home" today={BUILD_TODAY} methodHref={route('method', lang)} /></div>
+    </div>
+  </section>
+  <Clamp text={resume} lang={lang} id="clamp-home" sentences={2} class="mt-2" />
   <p class="mt-3 text-sm text-navy-600">{it ? 'Di' : 'By'} <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a> · <a href={route('method', lang)} class="underline">{it ? 'Metodo e fonti' : 'Method and sources'}</a> · <a href={route('requisiti-naspi', lang)} class="underline">{it ? 'Mi spetta?' : 'Am I entitled?'}</a></p>
   <section data-chrome class="mt-8 rounded-xl border border-navy-200 bg-navy-50 p-4 sm:p-6" aria-labelledby="cifre">
     <h2 id="cifre" class="text-lg font-bold text-navy-900">{it ? 'I numeri della NASpI nel 2026' : 'NASpI figures for 2026'}</h2>

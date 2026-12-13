@@ -58,7 +58,7 @@ verbose = '--verbose' in sys.argv
 as_json = '--json' in sys.argv
 
 SERVICE = re.compile(
-    r'/[a-z-]*(faq|questions|preguntas|veelgestelde|haeufige|about|a-propos|ueber-uns|over-ons|'
+    r'/[a-z-]*(faq|questions|preguntas|veelgestelde|haeufige|about|a-propos|ueber-uns|over-ons|quem-somos|juridisch|'
     r'sobre-nosotros|sobre(?=/|$)|methodology|methodik|methodologie|methode|metodologia|method|widget|'
     # Italien : les pages de service d'un site italien n'étaient pas reconnues,
     # si bien que « chi siamo » ou « glossario » se voyaient reprocher
@@ -82,19 +82,21 @@ SERVICE = re.compile(
     # Turc et indonésien (tr-bayram, id-kalender, 2026-10-28) : mentions, confidentialité,
     # cookies, à propos, méthode, contact, ligne éditoriale.
     r'yasal-bilgiler|gizlilik|cerezler|hakkimizda|yontem(?=/|$)|iletisim|yayin-ilkeleri|kullanim-kosullari|'
-    r'tentang-kami|privasi|kebijakan-privasi|ketentuan|syarat-ketentuan|kontak|kebijakan-redaksi|cookie(?=/|$))', re.I)
+    r'tentang-kami|privasi|kebijakan-privasi|ketentuan|syarat-ketentuan|kontak|kebijakan-redaksi|cookie(?=/|$)|'
+    # Roumain (calculpensie.com, 2026-12-06)
+    r'despre|confidentialitate)', re.I)
 
 # Liens que le pied de page doit porter sur toutes les pages (§8.4 identité
 # légale, §12). On accepte n'importe laquelle des variantes linguistiques.
 FOOTER_LINKS = {
-    'legal':   r'(kayttoehdot|impressum|mentions-legales|aviso-legal|legal-notice|colofon|legal|'
+    'legal':   r'(kayttoehdot|juridisch|impressum|mentions-legales|aviso-legal|legal-notice|colofon|legal|'
                r'terms|conditions|voorwaarden|disclaimer|villkor|betingelser|vilkar|vilkaar|regulamin|nota-prawna|'
                # Turc et indonésien (2026-10-28)
                r'yasal-bilgiler|kullanim-kosullari|ketentuan)',
     'privacy': r'(tietosuoja|datenschutz|privacy|confidentialite|confidentialidade|privacidad|'
                r'privacidade|protection-donnees|gegevensbescherming|persondata|personvern|'
-               r'integritetspolicy|privatliv|polityka-prywatnosci|gizlilik|privasi)',
-    'about':   r'(tietoa|about|a-propos|ueber-uns|over-ons|sobre|chi-siamo|om-os|om-oss|o-nas|hakkimizda|tentang-kami)',
+               r'integritetspolicy|privatliv|polityka-prywatnosci|gizlilik|privasi|confidentialitate)',  # roumain 2026-12-06
+    'about':   r'(tietoa|about|a-propos|ueber-uns|over-ons|quem-somos|sobre|chi-siamo|om-os|om-oss|o-nas|hakkimizda|tentang-kami|despre)',  # roumain 2026-12-06
     'method':  r'(laskentatapa|method|methode|methodik|methodologie|metodolog|metod|metode|yontem)',
 }
 
@@ -113,7 +115,7 @@ EMOJI_BULLET = re.compile(
 DISCLAIMER = re.compile(
     r'(estimation|indicati[efv]|orientativ|ne constitu|do not constitute|uppskattning|ersätter inte|anslag|erstatter ikke|目安|仅供参考|참고용|ориентировочн|не заменяет|справочный|अनुमान|अनुमानित|অনুমান|تقدير|إرشادية|schätzung|richtwert|schatting|indicação|'
     r'no sustituye|ne remplace|ersetzt kein|vervangt geen|does not replace|'
-    r'not (?:legal|financial|professional|tax|medical|veterinary) advice|unverbindlich|'
+    r'not (?:(?:legal|financial|professional|tax|medical|veterinary|investment)(?:,? (?:or|and) |, | ))+advice|unverbindlich|'
     # « stellt keine Anlageberatung dar », « stellt keine Steuerberatung dar » : la
     # tournure allemande courante, qui n'emploie ni « ersetzt » ni « unverbindlich ».
     r'stellt kein\w* [^.]{0,40}(?:beratung|empfehlung) dar|'
@@ -130,6 +132,8 @@ DISCLAIMER = re.compile(
     r'danışmanlık değildir|tahmin|'
     # Italien (it-calendario-ponti, 2026-10-28) : « il sito non sostituisce una consulenza ».
     r'non sostituisc|'
+    # 2026-11-25 (modelosautonomo.com) : « estimación », « estimaciones » (es), et voisins nl, it, de, ko, en.
+    r'estimaci|no constituye|cálculo orientativo|geen (?:juridisch|financieel|fiscaal)? ?advies|indicatief|stima |stime |non costituisc|keine (?:rechts|steuer)beratung|추정|예상치|자문이 아닙니다|대체하지|for information only|'
     # Portugais (br-feriados, 2026-10-28) : « não substitui orientação jurídica ».
     r'n[ãa]o substitu|n[ãa]o constitu|'
     # Turc (tr-bayram, 2026-10-28) : « yatırım / hukuki tavsiye değildir », « bilgi amaçlıdır »,
@@ -146,7 +150,18 @@ ISO_DATE = re.compile(r'\b20\d{2}-\d{2}-\d{2}\b')
 # l'élément <time> daté qu'il faut trouver, en haut comme en bas.
 TIME_DATE = re.compile(r'<time[^>]+datetime="20\d{2}-\d{2}-\d{2}', re.I)
 # Champ de simulateur dans le <main> (même définition que check-simulateurs.py).
-SIMU_INPUT = re.compile(r'<input\b(?![^>]*type="(?:hidden|search|checkbox|radio|submit|button)")[^>]*>|<select\b|<button\b[^>]*\baria-pressed=|role="slider"', re.I)
+# 2026-11-26 (défauts de la vague de portage, point 4) : un lien vers l'outil qui porte la valeur de la page
+# (`data-lien-outil`, « /tool/?debt=30000 », §9.3) tient lieu de simulateur, comme dans check-simulateurs : la page
+# n'est pas une « page de lecture » à date en haut.
+SIMU_INPUT = re.compile(r'<input\b(?![^>]*type="(?:hidden|search|checkbox|radio|submit|button)")[^>]*>|<select\b|<button\b[^>]*\baria-pressed=|role="slider"'
+                        r'|<a\b(?=[^>]*\bdata-lien-outil\b)[^>]*\bhref="[^"]*\?[^"]*=', re.I)
+
+
+# Mots de position (19 langues de libelles-trame) : interdits dans les libellés de la trame (2026-11-26).
+POSITION = re.compile(
+    r'\b(?:above|below|ci-dessus|ci-dessous|plus haut|plus bas|oben|unten|obigen|hierboven|hieronder|arriba|abajo'
+    r'|sopra|sotto|acima|abaixo|powyżej|poniżej|ovan|nedan|ovenfor|nedenfor|yllä|alla olevi\w*|yukarı\w*|aşağı\w*'
+    r'|di atas|di bawah|παραπάνω|παρακάτω)\b|위에|아래|上方|下方|上で|上に|下に|أعلاه|أدناه', re.I)
 
 
 def _norm(t: str) -> str:
@@ -457,6 +472,17 @@ for f in sorted(x for x in glob.glob(f'{site}/{sortie}/**/index.html', recursive
             if not re.search(rf'href="[^"]*{motif}', foot, re.I):
                 flags.append(f'pied sans lien {nom}')
 
+    # ---- §17.9 : un libellé de trame ne dit jamais où se trouve un autre élément (2026-11-26) ----
+    # « Type your own figures above » alors que les champs sont à côté (ordinateur) ou dessous (outil du site) :
+    # 3 testeurs sur 3 sur debtoptionscheck.co.uk. On lit la mention d'exemple, l'invite, la mémoire, la ligne fixe.
+    # D7 (site 23) : `data-exemple-texte` / `data-exemple-page` portent le TEXTE d'exemple du site, pas un libellé : exclus.
+    for _bloc in re.findall(r'<(p|div|span)\b[^>]*\bdata-(?:exemple|attente|memoire|fixe|en-direct)(?![\w-])[^>]*>(.*?)</\1>', doc, re.S):
+        _t = html.unescape(strip_tags(_bloc[1]))
+        _m = POSITION.search(_t)
+        if _m:
+            flags.append(f'libellé de trame qui suppose une mise en page (« {_m.group(0)} ») : « {_t.strip()[:70]} » — '
+                         'dire quoi faire, jamais où (libelles-trame.ts, §17.9)')
+
     # ---- §10.1 marqueurs de template ------------------------------------
     marqueurs = [nom for nom, motif in TEMPLATE_MARKERS.items()
                  if re.search(motif, doc, re.I)]
@@ -575,14 +601,16 @@ if flags:
 # ---- §3 : 100 pages au plus, toutes langues comprises (règle absolue du 2026-10-16) ----
 # Sur les 22 sites en ligne avant juin, le nombre de pages joue contre les clics (−0,40) et
 # l'indexation est le facteur le plus fort (0,75) : les gagnants ont 18 à 42 pages.
-# On compte chaque page HTML servie, légales, widget et /embed/ comprises ; seule la 404 est exclue.
+# On compte chaque page HTML servie, légales, widget et /embed/ comprises ; seuls la 404 et le fichier
+# de vérification Search Console (google<code>.html) sont exclus.
 PLAFOND_PAGES = 100
 _servies = []
 for _racine, _, _fichiers in os.walk(f'{site}/{sortie}'):
     _rel = os.path.relpath(_racine, f'{site}/{sortie}').replace(os.sep, '/') + '/'
     if any(a in '/' + _rel for a in ARCHIVES):
         continue
-    _servies += [_rel + f for f in _fichiers if f.endswith('.html') and f != '404.html']
+    _servies += [_rel + f for f in _fichiers if f.endswith('.html') and f != '404.html'
+                 and not re.fullmatch(r'google[0-9a-f]+\.html', f)]  # fichier de vérification Search Console, pas une page
 if len(_servies) > PLAFOND_PAGES:
     _par_langue = collections.Counter(p.split('/')[0] if re.fullmatch(r'[a-z]{2}', p.split('/')[0]) else '(racine)'
                                       for p in _servies)

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import SelectField from '../ui/SelectField';
 import DateField from '../ui/DateField';
-import { Shell, Head, Rows, Note, MethodLink, Row2 } from '../calc/kit';
+import { Shell, Head, Rows, Note, EtapeSuivante, MethodLink, Row2 } from '../calc/kit';
 import { decorrenza, addDays, daysBetween, MOTIVI, motivoInvolontario, type Motivo } from '../../lib/engine/index';
 import { P } from '../../lib/engine/params';
 import { readParams, updateURL } from '../../lib/url-state';
@@ -54,8 +54,9 @@ export default function DomandaTool({ lang: l, id = 'domanda', today, methodHref
       ]} />
       {invol && r.decorrenza && r.decorrenza !== addDays(fine, r.giornoBase) && <Note>{T(l, 'Hai fatto domanda dopo quel giorno: la NASpI parte dal giorno dopo la domanda, quindi più tardi di quanto avrebbe potuto.', 'You applied after that day: NASpI starts the day after you apply, so later than it could have.')}</Note>}
       <Note>{T(l, `Entro ${num(P.naspi.patto_servizio_giorni, l)} giorni dalla domanda va confermato il patto di servizio con il centro per l’impiego.`, `Within ${num(P.naspi.patto_servizio_giorni, l)} days of applying you must confirm the service agreement with the job centre.`)}</Note>
+      {r.decorrenza && invol && <EtapeSuivante texte={T(l, 'Invia la domanda su inps.it o chiedi a un patronato: il servizio è gratuito.', 'Apply on inps.it or ask a patronato: the service is free.')} />}
       <MethodLink href={methodHref} lang={l} />
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  return <Shell id={id} lang={l} suppose={T(l, 'Esempio: lavoro finito 10 giorni prima della domanda', 'Example: job ended 10 days before the claim')} form={form} result={result} />;
 }

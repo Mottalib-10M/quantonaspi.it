@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { arLatin } from '../../lib/format';
 
 /* Frise d'une démarche (RECETTE §17.6, demande de l'éditeur du 2026-10-25).
    Une démarche en étapes officielles (dépôt → test → entretien → décision → cérémonie…),
@@ -49,7 +50,7 @@ const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
 
 export default function Frise({ steps, labels: L, locale, defaultStart, id = 'frise' }: Props) {
   const [start, setStart] = useState(() => defaultStart ?? iso(addDays(new Date(), -90)));
-  const fmt = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
+  const fmt = useMemo(() => new Intl.DateTimeFormat(arLatin(locale), { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
 
   const dur = (min: number, max: number) => {
     const one = (n: number) =>
@@ -59,6 +60,7 @@ export default function Frise({ steps, labels: L, locale, defaultStart, id = 'fr
     if (max === 0) return L.milestone;
     const [a, ua] = one(min), [b, ub] = one(max);
     if (min === max || (a === b && ua === ub)) return `${b} ${ub}`;
+    // « 3–5 » jamais isolé : en RTL l'ordre bidi natif met le petit nombre à droite, là où l'arabe commence (2026-12-06).
     return ua === ub ? `${a}–${b} ${ub}` : `${a} ${ua} – ${b} ${ub}`;
   };
 
@@ -81,7 +83,7 @@ export default function Frise({ steps, labels: L, locale, defaultStart, id = 'fr
   const status = (r: { midStart: Date; midEnd: Date }) =>
     now >= r.midEnd ? 'done' : now >= r.midStart ? 'current' : 'upcoming';
 
-  // Barre proportionnelle : largeur = durée médiane de l'étape (un jalon garde 1,5% pour rester visible).
+  // Barre proportionnelle : largeur = durée médiane de l'étape (un jalon garde 1,5 % pour rester visible).
   const W = 1000, H = 76, padX = 8, trackY = 30, trackH = 18;
   const mids = steps.map((s) => Math.max((s.minDays + s.maxDays) / 2, 0));
   const total = mids.reduce((a, b) => a + b, 0) || 1;

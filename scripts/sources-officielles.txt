@@ -67,6 +67,10 @@ deutsche-rentenversicherung.de
 bundesbank.de
 elster.de
 bundesnetzagentur.de
+# 2026-12-12 (elektroautoliste.de) : Bundesamt für Wirtschaft und Ausfuhrkontrolle (E-Auto-Förderung), Kraftfahrt-Bundesamt, Umweltbundesamt
+bafa.de
+kba.de
+umweltbundesamt.de
 bundesgesundheitsministerium.de
 gkv-spitzenverband.de
 bundesanzeiger.de

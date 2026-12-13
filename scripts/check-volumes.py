@@ -70,7 +70,16 @@ rows = []
 lignes = [l for l in txt.splitlines() if not l.lstrip().startswith("#")]
 txt = "\n".join(lignes)
 tabulaire = any(re.search(r"mot.?cl|keyword", l, re.I) and ("\t" in l or "," in l) for l in lignes[:20])
-if tabulaire:
+# Relevé brut « requête|tranche|enchère » des études (reports/niches-*/kp-brut, 2026-11-13) :
+# même calcul, une ligne par requête ; une tranche vide ou « — » ne compte pas.
+pipe = sum(1 for l in lignes if l.count("|") >= 1 and lire_valeur(l.split("|")[1] if "|" in l else "")) >= 2
+if pipe and not tabulaire:
+    for l in lignes:
+        if "|" not in l: continue
+        champs = [c.strip() for c in l.split("|")]
+        v = lire_valeur(champs[1]) if len(champs) > 1 else None
+        if champs[0] and v: rows.append((champs[0], *v))
+elif tabulaire:
     delim = "\t" if any("\t" in l for l in lignes[:20]) else ","
     data = list(csv.reader(io.StringIO(txt), delimiter=delim))
     entete = next((i for i, r in enumerate(data) if any(re.search(r"mot.?cl|keyword", c, re.I) for c in r)), None)

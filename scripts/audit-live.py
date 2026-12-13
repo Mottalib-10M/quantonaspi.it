@@ -10,7 +10,7 @@ Usage : python3 audit-live.py domaine1 [domaine2 ...]
 """
 import re, sys, json, html, concurrent.futures as cf, urllib.request, collections
 import os
-src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'check-seo.py')).read()
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'snippets_regles.py')).read()  # GENERIC_START vit dans snippets_regles.py depuis la mise en commun (2026-11-30)
 G=re.search(r'GENERIC_START = re.compile\(r"(.*)"\)',src).group(1)
 G=re.compile(G.replace('^(','^(free\\b|gratuit\\b|simulador\\b|calcular\\b|calcule\\b|optimisez\\b|compare\\b|comparateur\\b|comparatif\\b|guide\\b|',1),re.I)
 SITES=sys.argv[1:]

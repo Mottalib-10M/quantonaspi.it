@@ -10,7 +10,16 @@ const ACCENT = cfg.accent; const SYM = cfg.symbol;
 // Logo drapeau (RECETTE §19.1) : quand public/logo.svg existe, l'image OG reprend ce dessin au lieu
 // d'écrire le symbole en texte (un pictogramme « dent » ou « maison » s'écrivait en toutes lettres),
 // et les icônes PNG restent celles de gen-icons.mjs, qu'on n'écrase pas.
-const LOGO = existsSync(join(PUBLIC, 'logo.svg')) ? readFileSync(join(PUBLIC, 'logo.svg'), 'utf8').replace('<svg ', '<svg x="80" y="70" width="72" height="72" ') : '';
+// Un logo.svg qui porte déjà x/y/width/height faisait échouer sharp (« height redefined », 2026-11-25) :
+// on les retire de la balise racine (viewBox gardé, ou déduit de width/height) avant de placer le logo.
+function placerLogo(svg) {
+  return svg.replace(/<\?xml[^>]*>\s*/, '').replace(/<svg\b[^>]*>/, (t) => {
+    const w = t.match(/\swidth="([\d.]+)(?:px)?"/)?.[1], h = t.match(/\sheight="([\d.]+)(?:px)?"/)?.[1];
+    const vb = /\sviewBox=/.test(t) || !w || !h ? '' : ` viewBox="0 0 ${w} ${h}"`;
+    return t.replace(/\s(?:x|y|width|height)="[^"]*"/g, '').replace('<svg', `<svg x="80" y="70" width="72" height="72"${vb}`);
+  });
+}
+const LOGO = existsSync(join(PUBLIC, 'logo.svg')) ? placerLogo(readFileSync(join(PUBLIC, 'logo.svg'), 'utf8')) : '';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function og({ title, subtitle, badge, brand }) {
   const lines = title.split('\n');

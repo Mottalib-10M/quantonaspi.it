@@ -12,8 +12,23 @@ import os, re, sys
 # d'un site se fait avec gen-legal-pages.py, qui dit vrai avec ou sans GA4_ID.
 # Règle du 2026-10-06 : aucun cookie, aucun bandeau, ni Google Analytics ni publicité ;
 # seule mesure = Microsoft Clarity sans cookie (page cookies et encart « financement »).
-# Essai sans toucher aux sites : GEN_SERVICE_ROOT=/chemin/vers/dossier-test python3 gen-service-pages.py
-ROOT = os.environ.get('GEN_SERVICE_ROOT', '/Users/mottalib/Documents/simulateurs-2026')
+# Usage (2026-12-06 : plus de chemin en dur vers simulateurs-2026, qui a bougé) :
+#   python3 gen-service-pages.py <dossier-du-site>   → contact et charte éditoriale d'UN site, données lues dans
+#       <site>/scripts/service-pages.json ({"langs": {"en": {subject, authority, official: [nom, url], regulator, law,
+#       sources: [[nom, quoi]…], fields: […]}}}, mêmes clés que SITES ; langues : celles de L). La page cookies se fait
+#       avec gen-legal-pages.py (GA4).
+#   GEN_SERVICE_ROOT=<dossier> python3 gen-service-pages.py   → anciens sites de la vague 2 (SITES), dans ce dossier.
+import json
+ARG = [a for a in sys.argv[1:] if not a.startswith('--')]
+if ARG:
+    _site = os.path.realpath(ARG[0]); ROOT = os.path.dirname(_site)
+    _j = os.path.join(_site, 'scripts/service-pages.json')
+    if not os.path.exists(_j): sys.exit(f'{_j} absent : y écrire les données du site (voir l’en-tête de ce script).')
+    UN_SITE = (os.path.basename(_site), json.load(open(_j, encoding='utf-8')))
+elif os.environ.get('GEN_SERVICE_ROOT'):
+    ROOT, UN_SITE = os.environ['GEN_SERVICE_ROOT'], None
+else:
+    sys.exit(__doc__ + '\nUsage : python3 gen-service-pages.py <dossier-du-site>   (ou GEN_SERVICE_ROOT=<dossier> pour la vague 2)')
 
 # subject      : le sujet du site, décliné dans la langue
 # authority    : l'organisme qui décide en dernier ressort (pour « nous ne conseillons pas »)
@@ -633,13 +648,21 @@ def render(site, lang, kind, cfg, routes_path):
         "  <div class=\"prose prose-slate max-w-none\">\n" + body + "\n  </div>\n</PageLayout>\n")
 
 
+def chemin(routes, kind, lang):
+    m = re.search(r"\{\s*id:\s*'" + kind + r"',\s*paths:\s*\{([^}]*)\}", routes)
+    if m: return dict(re.findall(r"([a-z]{2}):\s*'([^']*)'", m.group(1)))[lang]
+    m = re.search(r"\bR\(\s*'" + kind + r"'\s*,\s*'([^']+)'", routes)  # routes.ts des sites récents : R('contact', 'contact', true)
+    if m: return f'/{lang}/{m.group(1)}/'
+    sys.exit(f'route « {kind} » introuvable dans src/i18n/routes.ts')
+
+
 written = 0
-for site, scfg in SITES.items():
+for site, scfg in ([UN_SITE] if UN_SITE else SITES.items()):
     routes = open(os.path.join(ROOT, site, 'src/i18n/routes.ts'), encoding='utf-8').read()
     for lang, cfg in scfg['langs'].items():
-        for kind in ('contact', 'editorial', 'cookies'):
-            m = re.search(r"\{\s*id:\s*'" + kind + r"',\s*paths:\s*\{([^}]*)\}", routes)
-            url = dict(re.findall(r"([a-z]{2}):\s*'([^']*)'", m.group(1)))[lang]
+        if lang not in L: print(f'  {site} : langue {lang} non gérée, pages à écrire à la main'); continue
+        for kind in (('contact', 'editorial') if UN_SITE else ('contact', 'editorial', 'cookies')):
+            url = chemin(routes, kind, lang)
             rel = url.strip('/') + '.astro'
             dest = os.path.join(ROOT, site, 'src/pages', rel)
             os.makedirs(os.path.dirname(dest), exist_ok=True)

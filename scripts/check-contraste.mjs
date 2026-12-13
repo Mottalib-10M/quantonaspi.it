@@ -39,6 +39,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { aller } from './onglet-neuf.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -168,6 +169,10 @@ function inspecter() {
     const propre = [...el.childNodes]
       .filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
     if (propre.length < 2) continue;
+    // Contenu d'un <details> fermé (hors son titre) : jamais peint. Chrome le garde en page (content-visibility) avec
+    // une boîte qui déborde de la carte : il était jugé sur le mauvais fond (faux défaut, poabystate.com, 2026-11-25).
+    const ferme = el.closest('details:not([open])');
+    if (ferme && !el.closest('summary')) continue;
     if (!visible(el)) continue;
     const s = getComputedStyle(el);
     const txt = rgba(s.color);
@@ -222,14 +227,14 @@ const pages = await sitemapUrls(base);
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-const page = await ctx.newPage();
+let page = await ctx.newPage();
 const fautes = [];
 for (const u of pages) {
       // Pas de `networkidle` : une balise de mesure chargée en différé empêche
       // le réseau de retomber au repos et chaque page consommait alors ses
       // trente secondes de délai (netsalaire.com, 2026-09-24). `load` suffit :
       // les feuilles de style et les images sont là, c'est tout ce qu'il faut.
-  await page.goto(u, { waitUntil: 'load' }).catch(() => {});
+  [page] = await aller(page, u, { waitUntil: 'load' });
   await page.waitForTimeout(120);
   const mauvais = await page.evaluate(inspecter);
   const chemin = u.replace(base, '') || '/';

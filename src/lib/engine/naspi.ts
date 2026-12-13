@@ -34,7 +34,7 @@ export interface NaspiParams {
   figurativa_moltiplicatore: number;
   dimissioni: { dal: string; settimane_minime: number; finestra_mesi: number };
   anticipazione: { prima_quota: number; seconda_quota: number; due_rate_dal: string; seconda_entro_mesi: number; domanda_giorni: number };
-  cumulo: { subordinato_soglia: number; autonomo_soglia: number; occasionale_soglia: number; riduzione_quota: number; sospensione_max_mesi: number; comunicazione_giorni: number };
+  cumulo: { subordinato_soglia: number; subordinato_soglia_scheda: number; autonomo_soglia: number; occasionale_soglia: number; riduzione_quota: number; sospensione_max_mesi: number; comunicazione_giorni: number };
 }
 export interface IrpefParams {
   scaglioni: Array<{ fino_a: number | null; aliquota: number }>;

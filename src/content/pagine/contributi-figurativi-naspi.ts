@@ -34,7 +34,7 @@ export default defineGuide({
     ],
     body: (h) => {
       const alto = 4500, f = h.M.retribuzioneFigurativa(alto);
-      return `<h2>Che cosa dice l’articolo 12</h2>
+      return `<h2>Contributi figurativi e NASpI: che cosa dice l’articolo 12</h2>
 <p>L’${h.src('dlgs22', 'articolo 12 del d.lgs. n. 22 del 2015')} ha due commi. Il primo stabilisce la base: la contribuzione figurativa è rapportata alla retribuzione dell’articolo 4, comma 1, cioè alla retribuzione media mensile degli ultimi quattro anni, entro un limite di ${h.num(h.P.naspi.figurativa_moltiplicatore, 1)} volte l’importo massimo mensile della NASpI per l’anno in corso. Con l’importo massimo del 2026 fissato dalla ${h.src('circ4', 'circolare INPS n. 4')} in ${h.eur(h.P.naspi.importo_massimo, 2)}, il limite è ${h.eur(h.M.tettoFigurativa(), 2)} al mese. Il secondo comma protegge la pensione: le retribuzioni figurative, rivalutate, non entrano nella retribuzione pensionabile se sono più basse della media ottenuta senza di esse, pur restando valide come anzianità contributiva.</p>
 <h2>Indennità e contributi non sono la stessa cosa</h2>
 <p>La differenza tra ciò che ricevi e ciò che viene accreditato è grande. L’indennità segue la formula del ${h.pct(h.P.naspi.quota_base, 0)} e del ${h.pct(h.P.naspi.quota_eccedenza, 0)}, si ferma al massimale e dopo alcuni mesi cala; i contributi figurativi si calcolano invece sulla retribuzione piena, fino al tetto, e non subiscono la riduzione mensile. Per chi guadagnava fino a ${h.eur(h.M.tettoFigurativa(), 2)} al mese, quindi, la posizione per la pensione cresce come se lo stipendio non si fosse interrotto. Chi guadagnava di più perde solo la parte oltre il tetto: con ${h.eur(alto)} di retribuzione media vengono accreditati ${h.eur(f, 2)} e restano scoperti ${h.eur(alto - f, 2)} al mese.</p>
@@ -62,7 +62,7 @@ ${tabella(h, true)}
     ],
     body: (h) => {
       const alto = 4500, f = h.M.retribuzioneFigurativa(alto);
-      return `<h2>What article 12 says</h2>
+      return `<h2>NASpI pension contributions: what article 12 says</h2>
 <p>${h.src('dlgs22', 'Article 12 of Legislative Decree 22 of 2015')} has two paragraphs. The first sets the base: notional contributions are linked to the pay in article 4(1), that is your average monthly pay over the last four years, up to ${h.num(h.P.naspi.figurativa_moltiplicatore, 1)} times the maximum monthly NASpI for the current year. With the 2026 maximum fixed by ${h.src('circ4', 'INPS circular 4')} at ${h.eur(h.P.naspi.importo_massimo, 2)}, the ceiling is ${h.eur(h.M.tettoFigurativa(), 2)} a month. The second paragraph protects your pension: notional pay, once uprated, is left out of pensionable pay if it is lower than the average worked out without it, while still counting as length of contributions.</p>
 <h2>The benefit and the contributions are not the same thing</h2>
 <p>The gap between what you receive and what is credited is wide. The benefit follows the ${h.pct(h.P.naspi.quota_base, 0)} and ${h.pct(h.P.naspi.quota_eccedenza, 0)} formula, stops at the cap and falls after a few months; notional contributions are worked out on your full pay, up to the ceiling, and are not cut month by month. If you earned up to ${h.eur(h.M.tettoFigurativa(), 2)} a month, your pension record grows as if your salary had never stopped. Higher earners only lose the part above the ceiling: on average pay of ${h.eur(alto)}, ${h.eur(f, 2)} is credited and ${h.eur(alto - f, 2)} a month is left uncovered.</p>

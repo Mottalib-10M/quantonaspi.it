@@ -59,7 +59,7 @@ export default defineGuide({
     body: (h) => `<h2>The deadline: ${h.num(h.P.naspi.domanda_giorni)} days from the end of the job</h2>
 <p>${h.src('dlgs22', 'Article 6 of Legislative Decree 22 of 2015')} sets two dates. The first is the deadline: the claim must be filed within ${h.num(h.P.naspi.domanda_giorni)} days of the job ending, or the right is lost. The second is the start: NASpI is due from day ${h.num(h.P.naspi.decorrenza_giorno)} after the job ends, or from the day after the claim if that comes later. In between lies a costly grey zone: if you apply on day thirty you still get NASpI, but you lose the days between day ${h.num(h.P.naspi.decorrenza_giorno)} and day thirty. The calculator above counts them for you. After a summary dismissal the ${h.src('scheda', 'INPS page')} sets a later start, day ${h.num(h.P.naspi.decorrenza_giusta_causa_giorno)}, as the page on ${h.a('naspi-licenziamento', 'dismissal')} explains.</p>
 <!--mini:scadenza-->
-<h2>The three ways to apply</h2>
+<h2>Three ways to send the NASpI claim</h2>
 <ul>
 <li><strong>Online</strong>, on the INPS website, with SPID, the electronic identity card or a CNS, in the NASpI service.</li>
 <li><strong>Through a patronato</strong>, a free advice office that fills in and sends the claim and can check your contribution record first.</li>

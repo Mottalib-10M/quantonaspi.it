@@ -32,7 +32,7 @@ export default defineGuide({
     title: 'NASpI over 55: la riduzione parte dall’ottavo mese, calcolo',
     description: 'NASpI over 55 nel 2026: chi ha 55 anni alla domanda ha il taglio del 3% dall’ottavo mese invece che dal sesto. Calcola quanto vale e quando arriva la pensione.',
     h1: 'NASpI over 55: due mesi in più a importo pieno',
-    intro: 'Dopo i cinquantacinque anni la NASpI dura come per tutti ma cala più tardi. Inserisci età, stipendio e settimane: il calendario mostra mese per mese l’importo, con il taglio che parte dall’ottavo mese.',
+    intro: 'Per gli over 55 la NASpI dura come per tutti, ma cala più tardi. Inserisci età, stipendio e settimane: il calendario mostra l’importo di ogni mese, con il taglio che parte dall’ottavo.',
     resume: (h) => {
       const d = due(h, 1900);
       return `Per chi ha compiuto ${h.num(h.P.naspi.eta_over)} anni alla data di presentazione della domanda, l’articolo 4 del decreto legislativo n. 22 del 2015 sposta la riduzione mensile del ${h.pct(h.P.naspi.riduzione_mensile, 0)} dal primo giorno del ${h.num(h.P.naspi.riduzione_dal_mese)}° al primo giorno dell’${h.num(h.P.naspi.riduzione_dal_mese_over)}° mese di fruizione. È la sola differenza legata all’età: importo iniziale, durata e requisiti sono gli stessi degli altri disoccupati. L’età che conta è quella del giorno della domanda, non quella del licenziamento né quella del primo giorno di NASpI. Il vantaggio cresce con lo stipendio e con la durata: con una retribuzione media di ${h.eur(1900)} e la durata massima, chi ha ${h.num(h.P.naspi.eta_over)} anni riceve in tutto ${h.eur(d.diff)} lordi in più di chi ne ha uno in meno. La NASpI però finisce quando si raggiungono i requisiti per la pensione di vecchiaia o anticipata: per chi è vicino al traguardo la durata reale può essere più corta di quella calcolata sulle settimane di contributi.`;
@@ -46,12 +46,12 @@ export default defineGuide({
       const d = due(h, 2500);
       const k = h.P.naspi.riduzione_dal_mese, ko = h.P.naspi.riduzione_dal_mese_over;
       const righe = Array.from({ length: ko - k + 3 }, (_, i) => k - 1 + i).map((n) => [h.num(n), h.eur(d.sotto.mesi[n - 1].mensile, 2), h.eur(d.sopra.mesi[n - 1].mensile, 2)]);
-      return `<h2>La regola dell’età alla domanda</h2>
+      return `<h2>NASpI over 55: conta l’età alla domanda</h2>
 <p>L’${h.src('dlgs22', 'articolo 4, comma 3, del d.lgs. n. 22 del 2015')}, nel testo modificato dalla ${h.src('l234', 'legge di bilancio 2022')}, fissa la riduzione dal ${h.num(k)}° mese per tutti e dall’${h.num(ko)}° mese per i beneficiari che abbiano compiuto ${h.num(h.P.naspi.eta_over)} anni alla data di presentazione della domanda. Il riferimento è preciso: si guarda al giorno in cui la domanda arriva all’INPS. Chi viene licenziato a ${h.num(h.P.naspi.eta_over - 1)} anni e compie gli anni prima di presentarla rientra nella regola più favorevole; chi li compie il giorno dopo la domanda no. Per tutto il resto la NASpI di un cinquantacinquenne è identica a quella di un trentenne.</p>
 <h2>Mese per mese: dove si vede la differenza</h2>
 <p>Con una retribuzione media di ${h.eur(2500)} il primo mese vale ${h.eur(d.sopra.importo, 2)} lordi a qualunque età. La differenza compare dal ${h.num(k)}° mese: sotto i ${h.num(h.P.naspi.eta_over)} anni l’importo comincia a scendere, sopra resta pieno fino al ${h.num(ko - 1)}° mese. Da lì in poi le due curve scendono allo stesso ritmo, ma quella degli over ${h.num(h.P.naspi.eta_over)} resta sempre più alta di due tagli.</p>
 ${h.table(['Mese di fruizione', `Sotto i ${h.num(h.P.naspi.eta_over)} anni`, `Da ${h.num(h.P.naspi.eta_over)} anni`], righe, `Retribuzione media ${h.eur(2500)}, importi lordi per un mese intero.`, ['r', 'r', 'r'])}
-<!--mini:riduzione-->
+<p><a data-lien-outil href="/it/riduzione-naspi-3-per-cento/">Calcola l’importo di un mese preciso</a></p>
 <h2>Quanto vale in tutto</h2>
 <p>Sommando tutti i mesi della durata massima, il vantaggio va da ${h.eur(due(h, MEDIE[0]).diff)} a ${h.eur(due(h, MEDIE[MEDIE.length - 1]).diff)} lordi negli esempi della tabella, secondo lo stipendio. Con ${h.eur(2500)} di retribuzione media la NASpI complessiva sale da ${h.eur(d.sotto.totale)} a ${h.eur(d.sopra.totale)}. Chi ha meno settimane ha meno mesi dopo il taglio e guadagna meno; con una NASpI di ${h.num(k - 1)} mesi o meno la regola non cambia nulla, perché la riduzione non arriva mai.</p>
 ${tabella(h, true)}
@@ -66,7 +66,7 @@ ${tabella(h, true)}
     title: 'NASpI over 55 in Italy: the cut starts in month eight',
     description: 'NASpI over 55 in Italy for 2026: if you are 55 when you apply, the 3% monthly cut starts in the eighth month instead of the sixth. See what it is worth for you.',
     h1: 'NASpI over 55: two more months at the full rate',
-    intro: 'Past fifty-five, NASpI lasts as long as for anyone else but starts falling later. Enter your age, pay and weeks: the calendar shows the amount month by month, with the cut beginning in month eight.',
+    intro: 'Over 55 in Italy, NASpI lasts as long as for anyone else but starts falling later. Enter your age, pay and weeks: the calendar shows each month’s amount, with the cut from month eight.',
     resume: (h) => {
       const d = due(h, 1900);
       return `If you had turned ${h.num(h.P.naspi.eta_over)} by the day you submit your claim, article 4 of Legislative Decree 22 of 2015 moves the ${h.pct(h.P.naspi.riduzione_mensile, 0)} monthly reduction of NASpI, Italy’s unemployment benefit, from the first day of month ${h.num(h.P.naspi.riduzione_dal_mese)} to the first day of month ${h.num(h.P.naspi.riduzione_dal_mese_over)}. That is the only difference age makes: the starting amount, the duration and the conditions are the same as for everyone. What matters is your age on the day you apply, not on the day you were dismissed or the first day of benefit. The gain grows with pay and with duration: on average pay of ${h.eur(1900)} and the maximum duration, a claimant aged ${h.num(h.P.naspi.eta_over)} receives ${h.eur(d.diff)} more in gross terms than one a year younger. NASpI does stop, though, when you meet the conditions for an old-age or early pension, so for people close to retirement the real duration can be shorter than the one worked out from contributions.`;
@@ -80,12 +80,12 @@ ${tabella(h, true)}
       const d = due(h, 2500);
       const k = h.P.naspi.riduzione_dal_mese, ko = h.P.naspi.riduzione_dal_mese_over;
       const righe = Array.from({ length: ko - k + 3 }, (_, i) => k - 1 + i).map((n) => [h.num(n), h.eur(d.sotto.mesi[n - 1].mensile, 2), h.eur(d.sopra.mesi[n - 1].mensile, 2)]);
-      return `<h2>The age-on-application rule</h2>
+      return `<h2>NASpI over 55 in Italy: your age when you apply counts</h2>
 <p>${h.src('dlgs22', 'Article 4(3) of Legislative Decree 22 of 2015')}, as amended by the ${h.src('l234', '2022 budget law')}, sets the reduction from month ${h.num(k)} for everyone and from month ${h.num(ko)} for claimants who had turned ${h.num(h.P.naspi.eta_over)} on the date the claim was submitted. The reference point is exact: it is the day your claim reaches INPS. Someone dismissed at ${h.num(h.P.naspi.eta_over - 1)} who has a birthday before applying gets the better rule; someone whose birthday falls the day after applying does not. In every other respect the NASpI of a 55-year-old is the same as a 30-year-old’s.</p>
 <h2>Month by month: where the difference shows</h2>
 <p>On average pay of ${h.eur(2500)}, month one is worth ${h.eur(d.sopra.importo, 2)} gross at any age. The gap opens in month ${h.num(k)}: under ${h.num(h.P.naspi.eta_over)} the amount starts to fall, over it stays whole until month ${h.num(ko - 1)}. After that both lines fall at the same pace, but the over-${h.num(h.P.naspi.eta_over)} line stays two cuts higher all the way.</p>
 ${h.table(['Benefit month', `Under ${h.num(h.P.naspi.eta_over)}`, `${h.num(h.P.naspi.eta_over)} and over`], righe, `Average pay ${h.eur(2500)}, gross amounts for a full month.`, ['r', 'r', 'r'])}
-<!--mini:riduzione-->
+<p><a data-lien-outil href="/en/naspi-monthly-reduction/">Work out the amount for a given month</a></p>
 <h2>What it adds up to</h2>
 <p>Added over the full maximum duration, the gain runs from ${h.eur(due(h, MEDIE[0]).diff)} to ${h.eur(due(h, MEDIE[MEDIE.length - 1]).diff)} gross in the table examples, depending on pay. With average pay of ${h.eur(2500)} total NASpI rises from ${h.eur(d.sotto.totale)} to ${h.eur(d.sopra.totale)}. With fewer weeks there are fewer months after the cut and the gain is smaller; with a claim of ${h.num(k - 1)} months or less the rule changes nothing, because the cut never arrives.</p>
 ${tabella(h, false)}

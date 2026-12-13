@@ -1,7 +1,7 @@
 {
   "_lisezmoi": "Tous les paramètres légaux du site vivent ici, jamais en dur dans les pages (RECETTE §4). Chaque valeur a été relue sur la source citée le jour de retrieved_at. Renommer en params-<année>.json au millésime suivant (circulaire INPS des massimali, publiée fin janvier).",
   "year": 2026,
-  "retrieved_at": "2026-11-01",
+  "retrieved_at": "2026-12-13",
   "valid_from": "2026-01-01",
   "valid_to": "2026-12-31",
   "naspi": {
@@ -40,21 +40,31 @@
       "domanda_giorni": 30
     },
     "cumulo": {
-      "_fonte": "artt. 9 e 10 d.lgs. 22/2015 ; soglie: reddito minimo escluso da imposizione (art. 13 TUIR), messaggio INPS n. 1414 del 9/04/2024 ; lavoro occasionale: art. 54-bis DL 50/2017.",
+      "_fonte": "artt. 9 e 10 d.lgs. 22/2015 ; soglie: reddito minimo escluso da imposizione (art. 13 TUIR: 1.955/23% = 8.500 ; 1.265/23% = 5.500) ; scheda INPS DIS-COLL: 8.500 e 5.500 ; scheda INPS NASpI letta il 13/12/2026: 5.500 per l'autonomo, ancora 8.174 per il subordinato ; lavoro occasionale: art. 54-bis DL 50/2017.",
       "subordinato_soglia": 8500,
       "autonomo_soglia": 5500,
       "occasionale_soglia": 5000,
       "riduzione_quota": 0.8,
       "sospensione_max_mesi": 6,
-      "comunicazione_giorni": 30
+      "comunicazione_giorni": 30,
+      "subordinato_soglia_scheda": 8174
     }
   },
   "irpef": {
     "_fonte": "TUIR artt. 11 e 13 (testo vigente 2026) ; legge 199/2025 art. 1 comma 3 (33%) ; legge 207/2024 art. 1 commi 4-9 ; DL 3/2020 art. 1 (trattamento integrativo).",
     "scaglioni": [
-      { "fino_a": 28000, "aliquota": 0.23 },
-      { "fino_a": 50000, "aliquota": 0.33 },
-      { "fino_a": null, "aliquota": 0.43 }
+      {
+        "fino_a": 28000,
+        "aliquota": 0.23
+      },
+      {
+        "fino_a": 50000,
+        "aliquota": 0.33
+      },
+      {
+        "fino_a": null,
+        "aliquota": 0.43
+      }
     ],
     "detrazione": {
       "soglia1": 15000,
@@ -78,9 +88,18 @@
     "cuneo": {
       "somma_soglia": 20000,
       "somma_fasce": [
-        { "fino_a": 8500, "quota": 0.071 },
-        { "fino_a": 15000, "quota": 0.053 },
-        { "fino_a": 20000, "quota": 0.048 }
+        {
+          "fino_a": 8500,
+          "quota": 0.071
+        },
+        {
+          "fino_a": 15000,
+          "quota": 0.053
+        },
+        {
+          "fino_a": 20000,
+          "quota": 0.048
+        }
       ],
       "detrazione_da": 20000,
       "detrazione_piena_fino": 32000,
@@ -89,13 +108,21 @@
     }
   },
   "sources": {
-    "ddl2027": { "url": "https://documenti.camera.it/leg19/dossier/testi/ID0016vol1.htm", "label": { "it": "Camera dei deputati, dossier sul disegno di legge di bilancio 2027 (A.C. 3174-bis), 9 novembre 2026", "en": "Chamber of Deputies, briefing on the 2027 budget bill (A.C. 3174-bis), 9 November 2026" } },
+    "ddl2027": {
+      "url": "https://documenti.camera.it/leg19/dossier/testi/ID0016vol1.htm",
+      "label": {
+        "it": "Camera dei deputati, dossier sul disegno di legge di bilancio 2027 (A.C. 3174-bis), 9 novembre 2026",
+        "en": "Chamber of Deputies, briefing on the 2027 budget bill (A.C. 3174-bis), 9 November 2026"
+      },
+      "retrieved": "2026-11-23"
+    },
     "dlgs22": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2015-03-04;22",
       "label": {
         "it": "Decreto legislativo 4 marzo 2015, n. 22 (NASpI, artt. 1-14), testo vigente su Normattiva",
         "en": "Legislative Decree 22 of 4 March 2015 (NASpI, articles 1-14), text in force on Normattiva"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "circ4": {
       "url": "https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.01.circolare-numero-4-del-28-01-2026_15147.html",
@@ -109,35 +136,40 @@
       "label": {
         "it": "INPS, testo della circolare n. 4/2026 (PDF)",
         "en": "INPS, full text of circular 4/2026 (PDF)"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "circ98": {
       "url": "https://servizi2.inps.it/Servizi/CircMessStd/maestro.ashx?idAllegato=16101&flagOriginale=1",
       "label": {
         "it": "INPS, circolare n. 98 del 5 giugno 2025: NASpI dopo dimissioni volontarie, requisito delle 13 settimane",
         "en": "INPS circular 98 of 5 June 2025: NASpI after resigning, the 13-week requirement"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "mess1215": {
       "url": "https://www.inps.it/it/it/inps-comunica/atti/circolari-messaggi-e-normativa/dettaglio.circolari-e-messaggi.2026.04.messaggio-numero-1215-del-07-04-2026_15231.html",
       "label": {
         "it": "INPS, messaggio n. 1215 del 7 aprile 2026: anticipazione NASpI in due rate",
         "en": "INPS message 1215 of 7 April 2026: the NASpI advance in two instalments"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "newsAnticipo": {
       "url": "https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.04.naspi-e-autoimprenditorialit-dal-2026-nuove-regole-di-pagamento.html",
       "label": {
         "it": "INPS, NASpI e autoimprenditorialità: dal 2026 nuove regole di pagamento",
         "en": "INPS, NASpI and self-employment: new payment rules from 2026"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "mess2829": {
       "url": "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/09/Circolare_15371/Allegati/16982_Messaggio-numero-2829-del-14-09-2026.pdf",
       "label": {
         "it": "INPS, messaggio n. 2829 del 14 settembre 2026: somma non imponibile e ulteriore detrazione sulle prestazioni sostitutive",
         "en": "INPS message 2829 of 14 September 2026: tax-free sum and extra credit on replacement benefits"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "scheda": {
       "url": "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50593.naspi-indennit-mensile-di-disoccupazione.html",
@@ -151,63 +183,113 @@
       "label": {
         "it": "INPS, dossier: cos’è e come funziona la NASpI",
         "en": "INPS, explainer: what NASpI is and how it works"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "l207": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207",
       "label": {
         "it": "Legge 30 dicembre 2024, n. 207 (Bilancio 2025), art. 1, commi 4-9 e 171",
         "en": "Law 207 of 30 December 2024 (2025 Budget), article 1, paragraphs 4-9 and 171"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "l199": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-12-30;199",
       "label": {
         "it": "Legge 30 dicembre 2025, n. 199 (Bilancio 2026), art. 1, commi 3 e 176",
         "en": "Law 199 of 30 December 2025 (2026 Budget), article 1, paragraphs 3 and 176"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "l234": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2021-12-30;234",
       "label": {
         "it": "Legge 30 dicembre 2021, n. 234 (Bilancio 2022): riduzione dal sesto mese, abolizione delle 30 giornate",
         "en": "Law 234 of 30 December 2021 (2022 Budget): cut from the sixth month, 30-day rule abolished"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "tuir": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917",
       "label": {
         "it": "TUIR, DPR 22 dicembre 1986, n. 917, artt. 6, 11 e 13",
         "en": "Italian income tax code (TUIR, Presidential Decree 917/1986), articles 6, 11 and 13"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "dl3": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2020-02-05;3",
       "label": {
         "it": "Decreto-legge 5 febbraio 2020, n. 3, art. 1: trattamento integrativo",
         "en": "Decree-Law 3 of 5 February 2020, article 1: the trattamento integrativo top-up"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "l604": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1966-07-15;604",
       "label": {
         "it": "Legge 15 luglio 1966, n. 604, art. 7: procedura di conciliazione",
         "en": "Law 604 of 15 July 1966, article 7: the conciliation procedure"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "dl50": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2017-04-24;50",
       "label": {
         "it": "Decreto-legge 24 aprile 2017, n. 50, art. 54-bis: prestazioni occasionali",
         "en": "Decree-Law 50 of 24 April 2017, article 54-bis: occasional work"
-      }
+      },
+      "retrieved": "2026-11-01"
     },
     "dlgs151": {
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151",
       "label": {
         "it": "D.lgs. 26 marzo 2001, n. 151, art. 55: dimissioni nel periodo tutelato",
         "en": "Legislative Decree 151/2001, article 55: resigning during the protected period"
+      },
+      "retrieved": "2026-11-01"
+    },
+    "mess3649": {
+      "url": "https://www.inps.it/content/inps-site/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.somma-non-imponibile-sulle-prestazioni-non-pensionistiche-indicazioni.html",
+      "label": {
+        "it": "INPS, messaggio n. 3649 del 10 novembre 2026: pagamento della somma non imponibile su NASpI e altre prestazioni",
+        "en": "INPS message 3649 of 10 November 2026: payment of the tax-free sum on NASpI and other benefits"
+      },
+      "published": "2026-11-10"
+    },
+    "discoll": {
+      "url": "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.dis-coll-indennit-mensile-di-disoccupazione-50183.dis-coll-indennit-mensile-di-disoccupazione.html",
+      "label": {
+        "it": "INPS, scheda DIS-COLL: soglie di reddito di 8.500 e 5.500 euro",
+        "en": "INPS, DIS-COLL page: income thresholds of €8,500 and €5,500"
       }
+    }
+  },
+  "exemple": {
+    "description": {
+      "it": "Esempio: 28.000 € lordi all’anno, 156 settimane, 40 anni",
+      "en": "Example: €28,000 gross a year, 156 weeks, age 40"
+    },
+    "valeurs": {
+      "riduzione.i": 1200,
+      "riduzione.k": 10,
+      "riduzione.e": 45,
+      "figurativa.m": 2600,
+      "scadenza.g": 20,
+      "dimissioni.s": 9,
+      "cumulo.r": 7000,
+      "cumulo.n": 1100,
+      "netto.i": 1250,
+      "netto.m": 12,
+      "anticipo.i": 1150,
+      "anticipo.n": 18,
+      "anticipo.r": 3,
+      "durata.s": 120,
+      "durata.g": 0,
+      "importo.m": 1800,
+      "partitaiva.r": 4000,
+      "partitaiva.n": 1000
     }
   }
 }

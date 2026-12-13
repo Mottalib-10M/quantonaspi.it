@@ -52,7 +52,7 @@ export default defineGuide({
     },
     body: (h) => {
       const s = sim(h, R), N = h.P.naspi, a = s.net.anni, top = h.M.mediaAlMassimale();
-      return `<h2>Quanto manca all’importo massimo</h2>
+      return `<h2>NASpI con 2.800 euro di stipendio: quanto manca al massimo</h2>
 <p>L’${h.src('dlgs22', 'articolo 4 del d.lgs. n. 22 del 2015')} mette un tetto all’indennità: nel 2026 l’importo mensile non può superare ${h.eur(N.importo_massimo, 2)}, valore fissato dalla ${h.src('circ4', 'circolare INPS n. 4 del 2026')}. Con ${h.eur(R)} di media non ci sei ancora: il primo mese vale ${h.eur(s.importo, 2)}, cioè ${h.eur(s.base, 2)} dalla quota del ${h.pct(N.quota_base, 0)} e ${h.eur(s.eccedenza, 2)} dalla quota del ${h.pct(N.quota_eccedenza, 0)}. Per toccare il tetto servirebbe una media di ${h.eur(top, 2)}, cioè ${h.eur(top - R, 2)} in più, che però porterebbero solo ${h.eur(N.importo_massimo - s.importo, 2)} di NASpI al mese. Qui la NASpI ha già smesso di seguire lo stipendio: ogni ${h.eur(100)} di media vale ${h.eur(100 * N.quota_eccedenza)} di indennità. La tabella mostra quanto vale l’ultimo tratto prima del massimo e quanto se ne perde oltre.</p>
 ${tabMedie(h, [2400, 2600, R, 3000, 3200, top], 'Primo mese di NASpI per retribuzione media, fino al massimo 2026')}
 <h2>Il tetto dei contributi figurativi</h2>
@@ -87,7 +87,7 @@ ${tabAnni(h, R, undefined, undefined, 'IRPEF e netto per anno solare con ' + h.e
     },
     body: (h) => {
       const s = sim(h, R), N = h.P.naspi, a = s.net.anni, top = h.M.mediaAlMassimale();
-      return `<h2>How far you are from the maximum</h2>
+      return `<h2>NASpI on €2,800 monthly pay: how far from the maximum</h2>
 <p>${h.src('dlgs22', 'Article 4 of Legislative Decree 22 of 2015')} caps the benefit: in 2026 the monthly amount cannot exceed ${h.eur(N.importo_massimo, 2)}, the figure set by ${h.src('circ4', 'INPS circular 4 of 2026')}. On an average of ${h.eur(R)} you are not there yet: the first month is ${h.eur(s.importo, 2)}, made of ${h.eur(s.base, 2)} from the ${h.pct(N.quota_base, 0)} rate and ${h.eur(s.eccedenza, 2)} from the ${h.pct(N.quota_eccedenza, 0)} rate. Reaching the cap would take an average of ${h.eur(top, 2)}, another ${h.eur(top - R, 2)}, which would bring only ${h.eur(N.importo_massimo - s.importo, 2)} more NASpI a month. NASpI has already stopped tracking your pay here: every ${h.eur(100)} of average is worth ${h.eur(100 * N.quota_eccedenza)} of benefit. The table shows what the last stretch before the maximum is worth and how much is lost beyond it.</p>
 ${tabMedie(h, [2400, 2600, R, 3000, 3200, top], 'First month of NASpI by average pay, up to the 2026 maximum')}
 <h2>The ceiling on notional contributions</h2>

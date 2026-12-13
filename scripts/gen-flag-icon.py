@@ -1,7 +1,15 @@
-"""Favicon et logo aux couleurs du drapeau du pays — RECETTE §19.1 (règle du 2026-10-04).
+"""Favicon et logo de départ d'un site — RECETTE §19.1 (règle du 2026-10-04, refondue le 2026-11-25).
 
-Usage : python3 gen-flag-icon.py <code-pays> <symbole> [dossier-site]
+2026-12-06 (lot de 12 sites : le script dessinait encore des bandes de drapeau, interdites par §19.1 et la charte) :
+il produit un favicon PLEIN CADRE, aplat de la couleur du site + symbole, sans aucune bande. Ce n'est qu'un départ :
+le dessin propre du site (§19.1) le remplace avant publication, puis `icone-propre.py`.
+Usage : python3 gen-flag-icon.py <#couleur|code-pays> <symbole> [dossier-site]
+        couleur : l'accent du site (#C8102E) ; un code pays prend la couleur saturée de son drapeau civil.
         symbole : un texte court (€, zł, $, kr, ALG…) ou un pictogramme : « maison », « eclair », « dent ».
+`svg_bandes()` (ancien dessin à bandes) ne sert plus qu'à `check-icones-drapeau.py` pour les sites inscrits avant
+la refonte (ligne « <domaine> <pays> <symbole> » du registre) ; il ne s'écrit plus pour un nouveau site.
+
+Ancienne règle (2026-10-04), pour mémoire :
 Deux sites du même pays ne partagent jamais le même dessin : la devise va au site principal,
 les autres prennent le sigle ou le pictogramme de leur sujet (registre : _trame/icones-drapeau.txt).
 Écrit public/favicon.svg et public/logo.svg, puis lancer `node scripts/gen-icons.mjs`
@@ -16,7 +24,7 @@ Ce que l'icône ne reprend JAMAIS (légal et honnête) : les armoiries ou emblè
 la Marianne et les logos d'administration, ni aucun élément qui ferait croire à un site
 officiel. Seules les bandes de couleur du drapeau civil, stylisées, sont utilisées.
 """
-import os, sys
+import os, re, sys
 
 # Bandes du drapeau civil, sans emblème : (orientation, couleurs). Couleurs officielles publiées.
 FLAGS = {
@@ -28,6 +36,7 @@ FLAGS = {
     'pl': ('h', ['#FFFFFF', '#DC143C']),                   # sans l'aigle
     'de': ('h', ['#000000', '#DD0000', '#FFCE00']),
     'nl': ('h', ['#AE1C28', '#FFFFFF', '#21468B']),
+    'in': ('h', ['#FF9933', '#FFFFFF', '#138808']),        # sans le chakra
     'lu': ('h', ['#EA141D', '#FFFFFF', '#51ADDA']),
     'at': ('h', ['#C8102E', '#FFFFFF', '#C8102E']),
     'es': ('h3', ['#AA151B', '#F1BF00', '#AA151B']),       # sans les armoiries
@@ -51,6 +60,8 @@ FLAGS = {
     # serait le dessin de l'Indonésie (et de Monaco), le pays ne se lirait plus (2026-10-28).
     'tr': ('h', ['#E30A17']),
     'id': ('h', ['#E70011', '#FFFFFF']),                   # rouge sur blanc (Sang Saka Merah-Putih)
+    # Corée du Sud (beopgyesan.com, 2026-11-26) : fond blanc et disque rouge sur bleu, sans les quatre trigrammes.
+    'kr': ('kr', ['#FFFFFF', '#CD2E3A', '#0047A0']),
 }
 
 HOUSE = '<path d="M16 7.5 7 15h2.6v8.5h4.7v-5.2h3.4v5.2h4.7V15H25z" fill="#fff" stroke="#0B1F33" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>'
@@ -97,6 +108,10 @@ def bands(code):
     if kind == 'br':
         g, y, b = cols
         return f'<rect width="32" height="32" fill="{g}"/><path d="M16 4 30 16 16 28 2 16z" fill="{y}"/><circle cx="16" cy="16" r="6.5" fill="{b}"/>'
+    if kind == 'kr':
+        w, r, b = cols
+        return (f'<rect width="32" height="32" fill="{w}"/><path d="M6 16a10 10 0 0 1 20 0z" fill="{r}"/>'
+                f'<path d="M6 16a10 10 0 0 0 20 0z" fill="{b}"/>')
     raise SystemExit(f'drapeau inconnu : {code}')
 
 
@@ -121,7 +136,8 @@ def symbol(sym, code):
             f'font-family="Helvetica, Arial, sans-serif" text-anchor="middle">{sym}</text>')
 
 
-def svg(code, sym):
+def svg_bandes(code, sym):
+    """Ancien dessin (bandes du drapeau + symbole) : contrôle des sites inscrits avant la refonte, jamais un neuf."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
             '<defs><clipPath id="r"><rect width="32" height="32" rx="7"/></clipPath></defs>'
             f'<g clip-path="url(#r)">{bands(code)}</g>'
@@ -129,12 +145,41 @@ def svg(code, sym):
             f'{symbol(sym, code)}</svg>')
 
 
+def couleur(c):
+    """« #C8102E » tel quel ; un code pays → première couleur saturée de son drapeau (ni blanc ni noir)."""
+    if c.startswith('#'): return c
+    cols = [x for x in FLAGS[c.lower()][1] if x and x.upper() not in ('#FFFFFF', '#000000')]
+    return cols[0] if cols else '#0B1F33'
+
+
+def svg_plein(fond, sym):
+    """Plein cadre (§19.1) : aplat jusqu'aux bords, signe blanc (sombre sur un aplat clair), aucune bande."""
+    fond = couleur(fond)
+    r, g, b = (int(fond.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    lum = sum(k * (x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4) for k, x in zip((0.2126, 0.7152, 0.0722), (r, g, b)))
+    trait = '#0B1F33' if lum > 0.4 else '#FFFFFF'
+    if sym in ('maison', 'eclair', 'dent'):
+        signe = re.sub(r' stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round" paint-order="stroke"', '', symbol(sym, None))
+        signe = signe.replace('fill="#fff"', f'fill="{trait}"').replace('<path ', '<path transform="translate(-2.4 -2.4) scale(1.15)" ', 1)
+    else:
+        size = 22 if len(sym) == 1 else 16 if len(sym) == 2 else 12
+        signe = (f'<text x="16" y="{16 + size * 0.36:.1f}" font-size="{size}" font-weight="900" fill="{trait}" '
+                 f'font-family="Helvetica, Arial, sans-serif" text-anchor="middle">{sym}</text>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="3.5" fill="{fond}"/>{signe}</svg>'
+
+
+# Ancien nom : rend désormais le plein cadre (un appel oublié ne redessine plus de bandes).
+svg = svg_plein
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 3:
         print(__doc__); sys.exit(2)
-    code, sym = sys.argv[1].lower(), sys.argv[2]
+    fond, sym = sys.argv[1], sys.argv[2]
     site = sys.argv[3] if len(sys.argv) > 3 else '.'
-    out = svg(code, sym)
+    out = svg_plein(fond, sym)
+    assert '<rect x=' not in out and 'clip-path' not in out  # aucune bande
     for f in ('favicon.svg', 'logo.svg'):
         open(os.path.join(site, 'public', f), 'w').write(out)
-    print(f'{site}/public : favicon.svg et logo.svg ({code}, « {sym} »)')
+    print(f'{site}/public : favicon.svg et logo.svg plein cadre ({couleur(fond)}, « {sym} ») ; '
+          f'dessin propre du site puis icone-propre.py avant publication (§19.1)')

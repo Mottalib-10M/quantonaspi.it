@@ -38,26 +38,17 @@ const cible = page.miniHref ?? 'home';
 const miniHref = ROUTES.some((r) => r.id === cible) && cible !== page.id ? route(cible, lang) : undefined;
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]}>
+  <section slot="hero" class="bg-accent-500">
+    <div class="mx-auto max-w-6xl px-4 pb-6 pt-4">
+      <h1 class="text-[1.7rem] font-bold text-white max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+      <p class="mt-2 text-base text-white sm:text-lg">{x.intro}</p>
+      {page.tool && <div data-outil class="mt-4 rounded-xl border-t-[6px] border-[#CE2B37] bg-white text-navy-900"><Outil tool={page.tool} lang={lang} id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} /></div>}
+      {!page.tool && page.mini && <div class="mini-hero mt-4 text-navy-900"><MiniSim client:load kind={page.mini} lang={lang} href={miniHref} /></div>}
+    </div>
+  </section>
   <article>
-    <header class="mb-4">
-      <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
-      <p class="mt-2 text-base text-navy-700 sm:text-lg">{x.intro}</p>
-    </header>
-    {page.tool ? (
-      <>
-        <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />
-        <div data-outil class="mb-4">
-          <Outil tool={page.tool} lang={lang} id={`outil-${page.id}`} opts={page.outil} methodHref={methodHref} />
-        </div>
-        <p class="mb-10 text-sm text-navy-600">{ui.reviewedBy} <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
-      </>
-    ) : (
-      <>
-        <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />
-        {page.mini && <MiniSim client:load spacing="mb-4 mt-3" kind={page.mini} lang={lang} href={miniHref} />}
-        <p class="mb-8 text-sm text-navy-600">{ui.reviewedBy} <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
-      </>
-    )}
+    <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-4" />
+    <p class="mb-8 text-sm text-navy-600">{ui.reviewedBy} <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
     <div class="prose prose-slate max-w-none">
       {parts.map((p, i) => i % 2 === 0 ? <Fragment set:html={p} /> : <div class="mini-bloc"><MiniSim client:load kind={p} lang={lang} href={miniHref} /></div>)}
     </div>

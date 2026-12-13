@@ -37,11 +37,11 @@ export default defineGuide({
       const r = 48000, m = h.M.mediaDaRal(r), i = h.M.importoMensile(m);
       const s = h.M.simula({ media: m, settimane: h.P.naspi.settimane_riferimento_max, eta: 45, decorrenza: '2026-02-02' });
       const ultimo = s.mesi[s.mesi.length - 1];
-      return `<h2>Da dove viene la cifra del 2026</h2>
+      return `<h2>Massimale NASpI: da dove viene la cifra del 2026</h2>
 <p>L’${h.src('dlgs22', 'articolo 4 del d.lgs. n. 22 del 2015')} fissa la formula e dice che l’importo massimo e la soglia vengono rivalutati ogni anno con l’indice ISTAT dei prezzi al consumo. L’INPS pubblica i valori aggiornati a inizio anno: per il 2026 lo ha fatto con la ${h.src('circ4', 'circolare n. 4 del 28 gennaio 2026')}, al paragrafo sulle prestazioni di disoccupazione, dove l’importo massimo è indicato in ${h.eur(h.P.naspi.importo_massimo, 2)} e la retribuzione di riferimento in ${h.eur(h.P.naspi.retribuzione_riferimento, 2)}. I valori si leggono anche nel ${h.src('circ4pdf', 'testo della circolare in PDF')}. Gli stessi numeri sono quelli che usa il nostro simulatore.</p>
 <h2>Lo stipendio oltre il quale non si sale</h2>
 <p>La formula paga il ${h.pct(h.P.naspi.quota_base, 0)} della retribuzione media fino alla soglia, cioè ${h.eur(h.P.naspi.quota_base * h.P.naspi.retribuzione_riferimento, 2)}, e il ${h.pct(h.P.naspi.quota_eccedenza, 0)} di quello che la supera. Per arrivare al massimale servono quindi ${h.eur(h.P.naspi.importo_massimo - h.P.naspi.quota_base * h.P.naspi.retribuzione_riferimento, 2)} di quota aggiuntiva, che si ottengono con ${h.eur(h.M.mediaAlMassimale() - h.P.naspi.retribuzione_riferimento, 2)} di retribuzione sopra la soglia. Ne risulta una retribuzione media di ${h.eur(h.M.mediaAlMassimale(), 2)}. Attenzione: è una media su tutte le settimane con contributi dei quattro anni, tredicesima e premi compresi, e non lo stipendio netto in busta paga.</p>
-<!--mini:importo-->
+<p><a data-lien-outil href="/it/naspi-2026/">Tutti gli importi e le novità del 2026</a></p>
 <h2>Un esempio con ${h.eur(r)} di RAL</h2>
 <p>Chi ha guadagnato ${h.eur(r)} lordi l’anno per quattro anni ha una retribuzione media di ${h.eur(m, 2)}. La formula darebbe ${h.eur(i.base + i.eccedenza, 2)}, ma il massimale ne taglia ${h.eur(i.tagliato, 2)} e la NASpI del primo mese è di ${h.eur(i.importo, 2)}, il ${h.pct(i.importo / m, 0)} della retribuzione media. Con la durata massima l’ultimo mese pieno vale ${h.eur(ultimo.mensile, 2)} lordi e l’intera NASpI ${h.eur(s.totale)}. La tabella mostra come cambia il rapporto tra NASpI e stipendio salendo di RAL.</p>
 ${tabella(h, true)}
@@ -67,11 +67,11 @@ ${tabella(h, true)}
       const r = 48000, m = h.M.mediaDaRal(r), i = h.M.importoMensile(m);
       const s = h.M.simula({ media: m, settimane: h.P.naspi.settimane_riferimento_max, eta: 45, decorrenza: '2026-02-02' });
       const ultimo = s.mesi[s.mesi.length - 1];
-      return `<h2>Where the 2026 figure comes from</h2>
+      return `<h2>NASpI maximum: where the 2026 figure comes from</h2>
 <p>${h.src('dlgs22', 'Article 4 of Legislative Decree 22 of 2015')} sets the formula and says the maximum and the threshold are uprated every year by the ISTAT consumer price index. INPS publishes the new values early in the year: for 2026 it did so in ${h.src('circ4', 'circular 4 of 28 January 2026')}, in the section on unemployment benefits, which gives the maximum as ${h.eur(h.P.naspi.importo_massimo, 2)} and the reference pay as ${h.eur(h.P.naspi.retribuzione_riferimento, 2)}. You can read them in the ${h.src('circ4pdf', 'PDF of the circular')} too. These are the numbers our simulator uses.</p>
 <h2>The pay level where it stops rising</h2>
 <p>The formula pays ${h.pct(h.P.naspi.quota_base, 0)} of average pay up to the threshold, which is ${h.eur(h.P.naspi.quota_base * h.P.naspi.retribuzione_riferimento, 2)}, and ${h.pct(h.P.naspi.quota_eccedenza, 0)} of anything above it. Reaching the cap therefore takes another ${h.eur(h.P.naspi.importo_massimo - h.P.naspi.quota_base * h.P.naspi.retribuzione_riferimento, 2)} on top, which you get with ${h.eur(h.M.mediaAlMassimale() - h.P.naspi.retribuzione_riferimento, 2)} of pay above the threshold. That puts the turning point at average pay of ${h.eur(h.M.mediaAlMassimale(), 2)}. Note that this is an average over every week with contributions in the four years, including the thirteenth month and bonuses, not your net take-home pay.</p>
-<!--mini:importo-->
+<p><a data-lien-outil href="/en/naspi-2026-changes/">All the 2026 amounts and changes</a></p>
 <h2>An example on ${h.eur(r)} a year</h2>
 <p>Someone who earned ${h.eur(r)} gross a year for four years has average pay of ${h.eur(m, 2)}. The formula would give ${h.eur(i.base + i.eccedenza, 2)}, but the cap removes ${h.eur(i.tagliato, 2)}, so month one of NASpI is ${h.eur(i.importo, 2)}, which is ${h.pct(i.importo / m, 0)} of average pay. Over the maximum duration the last full month is worth ${h.eur(ultimo.mensile, 2)} gross and the whole benefit ${h.eur(s.totale)}. The table shows how the ratio between NASpI and pay changes as salary rises.</p>
 ${tabella(h, false)}

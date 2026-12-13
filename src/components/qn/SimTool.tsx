@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import DateField from '../ui/DateField';
-import { Shell, Head, Rows, Note, MethodLink, Row2 } from '../calc/kit';
+import { Shell, Head, Rows, Note, EtapeSuivante, MethodLink, Row2 } from '../calc/kit';
 import { completa, mediaDaRal, addDays, type Regola } from '../../lib/engine/index';
 import { P } from '../../lib/engine/params';
 import { readParams, updateURL } from '../../lib/url-state';
@@ -55,20 +55,20 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
   const form = (
     <>
       <Row2>
-        <NumberField id={`${id}-r`} label={unita === 'anno' ? T(l, 'Retribuzione lorda annua (RAL)', 'Gross annual pay (RAL)') : T(l, 'Retribuzione media mensile', 'Average monthly pay')} value={importo} onChange={setImporto} unit="€" max={2_000_000}
+        <NumberField lang={l} id={`${id}-r`} label={unita === 'anno' ? T(l, 'Retribuzione lorda annua (RAL)', 'Gross annual pay (RAL)') : T(l, 'Retribuzione media mensile', 'Average monthly pay')} value={importo} onChange={setImporto} unit="€" max={2_000_000}
           help={unita === 'anno' ? T(l, 'Con tredicesima ed eventuale quattordicesima', 'Including the 13th and any 14th month') : T(l, 'Imponibile INPS dei 4 anni / settimane × 4,33', 'INPS-taxable pay of 4 years / weeks × 4.33')} />
         <SelectField id={`${id}-u`} label={T(l, 'La cifra è', 'The figure is')} value={unita} onChange={(x) => { const v = x as 'anno' | 'mese'; if (v !== unita) setImporto(v === 'mese' ? Math.round(mediaDaRal(importo)) : Math.round((importo / P.naspi.moltiplicatore_settimane) * 52)); setUnita(v); }}
           options={[{ value: 'anno', label: T(l, 'All’anno (RAL)', 'Per year (RAL)') }, { value: 'mese', label: T(l, 'Media mensile INPS', 'INPS monthly average') }]} />
       </Row2>
       <Row2>
-        <NumberField id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600}
+        <NumberField lang={l} id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600}
           help={sett > P.naspi.settimane_riferimento_max ? T(l, `${num(P.naspi.settimane_riferimento_max, l)} retenute su ${num(sett, l)}: contano solo 4 anni`, `${num(P.naspi.settimane_riferimento_max, l)} counted out of ${num(sett, l)}: only 4 years count`) : T(l, 'Un anno pieno vale 52 settimane', 'A full year is 52 weeks')} />
-        <NumberField id={`${id}-e`} label={T(l, 'Età alla domanda', 'Age when you apply')} value={eta} onChange={setEta} unit={T(l, 'anni', 'years')} max={120}
+        <NumberField lang={l} id={`${id}-e`} label={T(l, 'Età alla domanda', 'Age when you apply')} value={eta} onChange={setEta} unit={T(l, 'anni', 'years')} max={120}
           help={T(l, `Da ${num(P.naspi.eta_over, l)} anni il taglio parte dall’${num(P.naspi.riduzione_dal_mese_over, l)}° mese`, `From ${num(P.naspi.eta_over, l)} the cut starts in month ${num(P.naspi.riduzione_dal_mese_over, l)}`)} />
       </Row2>
       <Row2>
         <DateField id={`${id}-c`} label={T(l, 'Ultimo giorno di lavoro', 'Last day of work')} value={fine} onChange={setFine} help={T(l, `La NASpI parte dall’${num(P.naspi.decorrenza_giorno, l)}° giorno se fai domanda entro allora`, `NASpI starts on day ${num(P.naspi.decorrenza_giorno, l)} if you apply by then`)} />
-        <NumberField id={`${id}-g`} label={T(l, 'Settimane già indennizzate', 'Weeks already paid out')} value={gia} onChange={setGia} max={600} help={T(l, 'Da una NASpI precedente negli stessi 4 anni', 'By an earlier NASpI in the same 4 years')} />
+        <NumberField lang={l} id={`${id}-g`} label={T(l, 'Settimane già indennizzate', 'Weeks already paid out')} value={gia} onChange={setGia} max={600} help={T(l, 'Da una NASpI precedente negli stessi 4 anni', 'By an earlier NASpI in the same 4 years')} />
       </Row2>
     </>
   );
@@ -92,12 +92,13 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
           [T(l, `Dal ${num(s.meseRiduzione, l)}° mese: −${pct(P.naspi.riduzione_mensile, l, 0)} al mese`, `From month ${num(s.meseRiduzione, l)}: −${pct(P.naspi.riduzione_mensile, l, 0)} a month`), meseRid ? dts(meseRid.dal, l) : T(l, 'non scatta', 'never reached')],
           [T(l, 'Totale lordo', 'Gross total'), eur(s.totale, l, 0)],
           [T(l, 'Totale netto stimato', 'Estimated net total'), eur(s.net.totaleNetto, l, 0), true],
-          ...(s.net.bonus > 0 ? [[T(l, 'Bonus fiscali stimati (a conguaglio)', 'Estimated tax top-ups (at year end)'), eur(s.net.bonus, l, 0)] as [string, string]] : []),
+          ...(s.net.bonus > 0 ? [[T(l, 'Bonus fiscali stimati (pagati a parte)', 'Estimated tax top-ups (paid separately)'), eur(s.net.bonus, l, 0)] as [string, string]] : []),
         ]} />
       )}
       {s.regola === 'massimale' && !sotto && <Note>{T(l, `Il calcolo darebbe ${eur(s.importo + s.tagliato, l)}: la circolare INPS n. 4/2026 ferma la NASpI a ${eur(P.naspi.importo_massimo, l)}.`, `The formula would give ${eur(s.importo + s.tagliato, l)}: INPS circular 4/2026 caps NASpI at ${eur(P.naspi.importo_massimo, l)}.`)}</Note>}
       {s.durata.esclusePerLimite > 0 && <Note>{T(l, `${num(s.durata.esclusePerLimite, l)} settimane sono oltre i 4 anni e non contano.`, `${num(s.durata.esclusePerLimite, l)} weeks fall outside the 4 years and do not count.`)}</Note>}
       <Note>{T(l, 'Netto: IRPEF 2026 con la detrazione per lavoro dipendente, senza addizionali regionali e comunali né detrazioni per familiari.', 'Net: 2026 income tax with the employee tax credit, before regional and municipal surcharges and family credits.')}</Note>
+      <EtapeSuivante texte={T(l, 'Fai domanda all’INPS entro 68 giorni dalla fine del lavoro.', 'Apply to INPS within 68 days of the end of your job.')} />
       <MethodLink href={methodHref} lang={l} />
     </>
   );
@@ -132,5 +133,5 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
     </details>
   ) : undefined;
 
-  return <Shell id={id} form={form} result={result} below={below} />;
+  return <Shell id={id} lang={l} suppose={T(l, `Esempio: ${eur(defaultImporto, l, 0)} ${defaultUnita === 'anno' ? 'lordi all’anno' : 'lordi al mese'}, ${num(defaultSettimane, l)} settimane, ${num(defaultEta, l)} anni`, `Example: ${eur(defaultImporto, l, 0)} gross ${defaultUnita === 'anno' ? 'a year' : 'a month'}, ${num(defaultSettimane, l)} weeks, age ${num(defaultEta, l)}`)} form={form} result={result} after={below} />;
 }

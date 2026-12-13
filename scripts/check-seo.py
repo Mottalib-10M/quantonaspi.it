@@ -53,7 +53,7 @@ PRIMAIRES = []  # renseigne plus bas (sources_officielles.primaires_du_site)
 # Pages de service : pas de cible de longueur (plan §2.2, lignes 5 à 8).
 SERVICE = re.compile(
     # Finnois (fi-laskurit, 2026-10-05)
-    r'/[a-z-]*(tietoa|laskentatapa|yhteystiedot|toimitusperiaatteet|tietosuoja|kayttoehdot|evasteet|upota-laskuri|faq|questions|preguntas|veelgestelde|haeufige|about|a-propos|ueber-uns|over-ons|'
+    r'/[a-z-]*(tietoa|laskentatapa|yhteystiedot|toimitusperiaatteet|tietosuoja|kayttoehdot|evasteet|upota-laskuri|faq|questions|preguntas|veelgestelde|haeufige|about|a-propos|ueber-uns|over-ons|quem-somos|juridisch|'
     r'sobre-nosotros|sobre(?=/|$)|methodology|methodik|methodologie|methode|metodologia|method|widget|'
     # pages légales : ni cible de longueur ni sources officielles (même liste que check-trame)
     # « disclaimer » : page de confiance comme les mentions légales. Lui imposer
@@ -66,6 +66,8 @@ SERVICE = re.compile(
     r'chi-siamo|contatti|metodo(?=/|$)|glossario|note-legali|protezione-dati|domande-frequenti|glosario|o-nas|regulamin|polityka-prywatnosci|polityka-redakcyjna|slownik|'
     r'impressum|mentions|aviso|colofon|legal|privacy|datenschutz|confidentialite|privacidad|'
     r'disclaimer|haftungsausschluss|'
+    # 2026-11-25 (modelosautonomo.com) : « quienes-somos » (es) et voisins nl, it, de, ko (adresses latines) et en.
+    r'quienes-somos|quien-somos|aviso-legal|politica-de-privacidad|wie-zijn-wij|chi-sono|uber-uns|hoesa-sogae|about-us|contact-us|소개|문의|개인정보|이용약관|면책|'
     # « cgu » : abréviation française de conditions générales d'utilisation, page de service
     # au même titre que /terms/ (cartegrisesimple.fr, 2026-09-20)
     # « agb » en allemand et « protection-donnees » en francais sont les memes
@@ -100,7 +102,8 @@ SERVICE = re.compile(
     # Turc et indonésien : mêmes pages de service que check-trame (tr-bayram, id-kalender,
     # 2026-10-28 ; tr-bayram avait allongé « yontem » et « hakkimizda » pour passer).
     r'yasal-bilgiler|gizlilik|cerezler|hakkimizda|yontem(?=/|$)|iletisim|yayin-ilkeleri|kullanim-kosullari|'
-    r'tentang-kami|privasi|kebijakan-privasi|ketentuan|syarat-ketentuan|kontak|kebijakan-redaksi)',
+    r'tentang-kami|privasi|kebijakan-privasi|ketentuan|syarat-ketentuan|kontak|kebijakan-redaksi|'
+    r'despre|confidentialitate)',  # roumain : calculpensie.com, 2026-12-06
     re.I)
 # Page de longue traîne « par montant » (ou par ancienneté, cf. AU) : un segment
 # d'URL portant un nombre. Les millésimes (2024-2030) sont exclus, sinon un slug
@@ -183,6 +186,11 @@ CITABLE_MIN = 120
 PART_HAUTE = 0.30
 _HORS_CORPS = re.compile(r'<(script|style|nav|header|footer|aside)\b.*?</\1>', re.S | re.I)
 _PARA = re.compile(r'<p\b[^>]*>(.*?)</p>', re.S | re.I)
+# Lignes d'interface des calculateurs de la trame (mention d'exemple, seuil, étape suivante, mémoire…) : identiques
+# sur chaque page, jamais citables. Les compter faisait basculer une page au seuil des 30 % quand un libellé de trame
+# s'allongeait (bandeau « … — not your result », 2026-12-06, workrightscheck.co.uk).
+_PARA_UI = re.compile(r'<p\b[^>]*\bdata-(?:exemple|reprises|seuil|ensuite|avis-outil|chrome|memoire|verdict-attente|en-direct'
+                      r'|reponse|alerte|fixe|attente|actuellement)\b', re.I)
 
 
 # Le japonais n'ecrit pas d'espaces : compter les mots en decoupant sur l'espace
@@ -205,6 +213,8 @@ def paragraphes(doc: str, cjk: bool = False) -> list[int]:
     corps = _HORS_CORPS.sub(' ', doc)
     out = []
     for m in _PARA.finditer(corps):
+        if _PARA_UI.match(m.group(0)):
+            continue
         t = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(1)))
         n = _mots(t, cjk)
         if n >= 8:
@@ -262,7 +272,7 @@ for f in _fichiers:
 
     t = re.search(r'<title>(.*?)</title>', doc, re.S)
     t = html.unescape(t.group(1)) if t else ''
-    d = re.search(r'name="description" content="(.*?)"', doc, re.S)
+    d = re.search(r'name="description"[^>]*?content="(.*?)"', doc, re.S)  # attribut possible avant content (data-rh de react-helmet, bmi-imc, 2026-11-30)
     d = html.unescape(d.group(1)) if d else ''
     # Japonais, coréen, chinois : un caractère plein porte autant qu'environ deux lettres
     # latines et Google tronque bien plus tôt. Cibles adaptées (règle du 2026-09-20).
@@ -406,3 +416,6 @@ for m in site_flags:
 
 print(f'{site} : {len(rows)} pages indexables, {flagged} à corriger'
       + (f', {len(site_flags)} défaut(s) de site' if site_flags else ''))
+# Code de sortie 1 s'il reste un défaut : enchaîné par « && » dans npm run check,
+# un contrôle qui sort toujours 0 laisse passer ses propres alertes (lot du 2026-11-13).
+sys.exit(1 if (flagged or site_flags) else 0)

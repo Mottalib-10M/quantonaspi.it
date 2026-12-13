@@ -7,7 +7,7 @@
  *   2. Tous les champs de saisie du formulaire à la même hauteur (±2 px).
  *   3. Le contenu occupe la largeur du conteneur de la page, aligné sur l'en-tête :
  *      pas de colonne étroite collée à gauche avec un vide à droite.
- *   4. Aucun débordement horizontal à 390 px.
+ *   4. Aucun débordement horizontal à 390 px, ni une fois les replis ouverts (details, « lire tout », 2026-11-27).
  *   5. Rythme vertical : ≥ 32 px entre le calculateur et ce qui suit ; blanc au-dessus de
  *      chaque H2 du contenu entre 24 et 80 px (ni collé, ni trou) ; entre deux blocs d'un même
  *      texte (paragraphe, tableau, liste) jamais plus de 48 px.
@@ -32,7 +32,8 @@
  *      build, ni sur un lien partagé rechargé. Lire l'URL ou la date du jour pendant le premier
  *      rendu donne un HTML différent de celui du build : l'erreur survient à chaque visite.
  *
- * Usage : node check-layout.mjs <dossier-du-site | https://domaine> [--max 400]
+ * Usage : node check-layout.mjs <dossier-du-site | https://domaine> [--max=400] [--menu-seul]
+ *   - le menu du haut est mesuré en premier ; un défaut arrête le contrôle aussitôt ; --menu-seul : lui seul
  *   - un dossier : sert <dossier>/dist en local (build frais obligatoire)
  *   - une URL    : lit le sitemap du site en ligne
  * Sortie : liste des pages fautives, code 1 s'il y en a.
@@ -44,6 +45,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { aller } from './onglet-neuf.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -52,6 +54,7 @@ catch { ({ chromium } = require(join(execSync('npm root -g').toString().trim(), 
 
 const arg = process.argv[2];
 const MAX = Number((process.argv.find((a) => a.startsWith('--max=')) || '--max=400').split('=')[1]);
+const MENU_SEUL = process.argv.includes('--menu-seul');
 if (!arg) { console.error('usage: check-layout.mjs <site-dir | https://domain>'); process.exit(2); }
 
 // Un site qui borne sa colonne de lecture le declare, en disant pourquoi. Sans
@@ -103,7 +106,8 @@ function inspect(__EDITORIAL__) {
       if (sameRow && (Math.abs(a.top - b.top) > 2 || Math.abs(a.height - b.height) > 2))
         out.push(`rangée désalignée : #${rects[i].id} (haut ${a.top.toFixed(0)}, h ${a.height.toFixed(0)}) ↔ #${rects[j].id} (haut ${b.top.toFixed(0)}, h ${b.height.toFixed(0)})`);
     }
-    const hs = [...new Set(rects.map((x) => Math.round(x.r.height)))];
+    // SelectField de la trame : le champ grandit pour afficher le choix entier ; on ne le signale que dans une rangée (vu plus haut), pas contre tout le formulaire (towingcapacitycheck, 2026-11-29)
+    const hs = [...new Set(rects.filter((x, i) => !(ctrls[i].tagName === 'SELECT' && ctrls[i].parentElement?.querySelector('[data-choix]'))).map((x) => Math.round(x.r.height)))];
     if (hs.length && Math.max(...hs) - Math.min(...hs) > 2) out.push(`hauteurs de champs hétérogènes : ${hs.sort().join(' / ')} px`);
   }
   // 3 — largeur du contenu
@@ -173,6 +177,31 @@ function inspect(__EDITORIAL__) {
         out.push(`colonne trop étroite : ${Math.round(right - left)} px dans ${Math.round(width)} px, `
           + `${Math.round(gapL)} px de vide de chaque côté`);
       }
+    }
+  }
+  // 3 bis — paragraphe long serré à gauche, vide à sa droite (2026-11-03, taxmundi.com, /en/my-plan/).
+  // Le contrôle ci-dessus mesure l'emprise de TOUS les blocs de la page : un seul tableau large suffit
+  // à le rassurer, alors que chaque paragraphe s'arrête à 686 px sur 1 190. On mesure donc paragraphe
+  // par paragraphe, et on regarde s'il y a vraiment quelque chose à sa droite. Du texte en colonnes
+  // (columns: 2) a un bloc large : il ne ressort pas.
+  if (bar && main && innerWidth >= 1024 && !__EDITORIAL__) {
+    const c = bar.getBoundingClientRect();
+    const serres = [...main.querySelectorAll('p')].filter((e) => {
+      if (!vis(e) || e.textContent.trim().length < 200 || e.closest('nav, footer, form, table, aside, [aria-live]')) return false;
+      const r = e.getBoundingClientRect();
+      if (parseInt(getComputedStyle(e.parentElement).columnCount, 10) > 1 || parseInt(getComputedStyle(e).columnCount, 10) > 1) return false;
+      if (c.right - r.right < c.width * 0.25) return false;
+      // Un sommaire ou une colonne latérale à droite (souvent collante, donc plus haut sur la page) justifie l'espace (§10.2).
+      if ([...main.querySelectorAll('aside, nav')].some((o) => vis(o) && o.getBoundingClientRect().left >= r.right - 1)) return false;
+      return ![...main.querySelectorAll('*')].some((o) => {
+        if (o === e || o.contains(e) || e.contains(o) || !vis(o)) return false;
+        const q = o.getBoundingClientRect();
+        return q.left >= r.right - 1 && q.top < r.bottom && q.bottom > r.top && q.width > 0 && q.height > 0;
+      });
+    });
+    if (serres.length) {
+      const w = Math.round(serres[0].getBoundingClientRect().width);
+      out.push(`texte serré : ${serres.length} paragraphe(s) à ${w} px dans ${Math.round(c.width)} px, vide à droite (§10.2) : « ${serres[0].textContent.trim().slice(0, 50)} »`);
     }
   }
   // 11 — unité posée dans le champ
@@ -303,7 +332,11 @@ function inspect(__EDITORIAL__) {
       // Un bloc dont le premier texte est un titre (<section><div><h2>…) ouvre une nouvelle
       // section : il relève de la règle des titres (24–80 px), pas de celle des trous.
       if (el.querySelector('h2, h3, h4, p, li, td')?.matches('h2, h3, h4')) continue;
-      const blank = ink(el).top - ink(prev).bottom;
+      // l'indice « faites glisser » écrit en ::before/::after du cadre fait partie du bloc visible (lot 5, 2026-11-29)
+      const indice = (e, ps) => !e.matches(':scope > table') && /^["']/.test(getComputedStyle(e, ps).content);
+      const haut = indice(el, '::before') ? el.getBoundingClientRect().top : ink(el).top;
+      const bas = indice(prev, '::after') ? prev.getBoundingClientRect().bottom : ink(prev).bottom;
+      const blank = haut - bas;
       if (blank > 48) out.push(`trou de ${Math.round(blank)} px avant « ${el.textContent.trim().slice(0, 40)} »`);
     }
   }
@@ -327,8 +360,10 @@ async function hydration(browser, url) {
     await p.goto(u, { waitUntil: 'domcontentloaded' }).catch(() => {}); await pause(300);
     let shared = null;
     if (!later) { // produire un lien partagé par une vraie saisie
-      const i = p.locator('main form input[inputmode="decimal"]').first();
-      if (await i.count()) { await i.click(); await p.keyboard.type('4321'); await i.press('Tab'); await pause(300); shared = p.url(); }
+      // Champ VISIBLE seulement (2026-11-26) : le premier champ chiffré peut être dans un repli fermé (<Fond>) ; le clic
+      // attendait 30 s puis le script plantait sans message (restrainingorderbystate.com). Clic borné à 5 s.
+      const i = p.locator('main form input[inputmode="decimal"]:visible').first();
+      if (await i.count() && await i.click({ timeout: 5000 }).then(() => true, () => false)) { await p.keyboard.type('4321'); await i.press('Tab'); await pause(300); shared = p.url(); }
     }
     await ctx.close(); return { errs: errs.filter((e) => /#41[89]|#42[35]|hydrat/i.test(e)), shared };
   };
@@ -337,6 +372,19 @@ async function hydration(browser, url) {
   const b = await run(url, false);
   if (b.shared && b.shared !== url) { const c = await run(b.shared, true); if (c.errs.length) out.push(`hydratation : ${c.errs.length} erreur(s) React sur un lien partagé (${b.shared.replace(/^https?:\/\/[^/]+/, '')})`); }
   return out;
+}
+
+// 4 bis — débordement replis ouverts (défaut 42, 2026-11-27) : une URL de source ou une longue liste dans un <details>
+// fermé ne déborde qu'une fois ouvert ; seules les captures « -replis » le montraient (site 14). Exécuté dans la page.
+function debordeReplis() {
+  const replis = [...document.querySelectorAll('main details:not([open]), main input.clamp-toggle:not(:checked)')];
+  if (!replis.length) return '';
+  for (const e of replis) { if (e.tagName === 'DETAILS') { e.removeAttribute('name'); e.open = true; } else { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); } }
+  const over = document.documentElement.scrollWidth - innerWidth;
+  if (over <= 1) return '';
+  const dehors = (x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; };
+  const c = [...document.querySelectorAll('main *')].find((x) => dehors(x) && !x.closest('.overflow-x-auto') && ![...x.children].some(dehors));
+  return `débordement horizontal de ${over} px une fois les replis ouverts${c ? ` (« ${(c.textContent || c.tagName).replace(/\s+/g, ' ').trim().slice(0, 50)} »)` : ''} — couper les URL et listes longues (overflow-wrap: anywhere)`;
 }
 
 // 6 — saisie hors limite : exécuté sur la première page qui porte un calculateur.
@@ -351,7 +399,12 @@ async function overMax(page) {
     if (fast !== '12') out.push(`#${id} : clic puis frappe immédiate de « 12 » → « ${fast} »`);
     await i.press('Tab'); await page.waitForTimeout(100);
     await i.click(); await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
-    await page.keyboard.type('99999999', { delay: 15 }); await page.waitForTimeout(150);
+    // Borne du champ lui-même (data-max, 2026-11-25) : un montant réclamé légitime de 99 999 999 n'est pas « trop grand »
+    // quand le champ accepte 1 000 000 000 (beopgyesan.com). Sans borne déclarée : 99 999 999 comme avant.
+    const borne = Number(await i.getAttribute('data-max'));
+    if (borne >= 1e12) { await i.press('Tab'); continue; }
+    const trop = Number.isFinite(borne) && borne > 0 ? String(Math.floor(borne) + 1) : '99999999';
+    await page.keyboard.type(trop, { delay: 15 }); await page.waitForTimeout(150);
     // Champ sans id : on passe par l'élément lui-même (getElementById(null) plantait).
     const shown = await i.evaluate((el) => { const box = el.closest('div')?.parentElement; return !!box && [...box.querySelectorAll('[role="status"]')].some((m) => m.textContent.trim()); });
     await i.press('Tab'); await page.waitForTimeout(150);
@@ -382,41 +435,16 @@ async function sitemapUrls(b) {
 
 const browser = await chromium.launch();
 const faults = [];
-// 390 px, c'est l'iPhone récent. La moitié du parc Android est à 360, et un
-// iPhone SE ou un affichage agrandi descend à 320 : c'est là que les
-// débordements apparaissent, et le contrôle ne les voyait pas
-// (netsalaire.com, 2026-09-24 — six pages se balayaient latéralement).
-const LARGEURS = [[1440, 900, 'desktop'], [390, 844, 'mobile'], [360, 780, 'mobile 360'], [320, 720, 'mobile 320']];
-for (const [vw, vh, label] of LARGEURS) {
-  const ctx = await browser.newContext({ viewport: { width: vw, height: vh } });
-  const page = await ctx.newPage();
-  let overChecked = false;
-  for (const u of pages) {
-    // Pas de `networkidle` : une balise de mesure chargée par un setTimeout
-    // suffit à ce que le réseau ne retombe jamais au repos, et chaque page
-    // consommait alors ses 30 secondes de délai (netsalaire.com, 2026-09-24).
-    await page.goto(u, { waitUntil: 'domcontentloaded' }).catch(() => {});
-    await page.waitForTimeout(250);
-    const issues = await page.evaluate(inspect, EDITORIAL);
-    if (label === 'desktop' && !overChecked && await page.locator('main form input[inputmode="decimal"]').count()) {
-      overChecked = true; issues.push(...await hydration(browser, u)); issues.push(...await overMax(page));
-    }
-    if (label === 'mobile') {
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      if (over > 1) issues.push(`débordement horizontal de ${over} px`);
-    }
-    const path = u.replace(base, '') || '/';
-    for (const i of issues) if (label === 'desktop' || !/contenu décentré|rangée|blanc avant le titre|unité «|^liste #/.test(i)) faults.push(`[${label}] ${path} — ${i}`);
-  }
-  await ctx.close();
-}
 // Menu du haut : chaque intitulé sur une seule ligne, rien hors de l'écran, à toutes
 // les largeurs d'ordinateur (règle du 2026-10-25 : 75 sites avaient un menu sur deux
 // lignes, « Mé- thode » coupé, ou un sous-menu caché qui débordait à droite).
+// 2026-11-26 (défauts de la vague de portage, point 6) : mesuré EN PREMIER, en quelques secondes ; un menu fautif arrête
+// le contrôle tout de suite (il faut reconstruire de toute façon) au lieu d'attendre la fin du balayage des pages.
+// `--menu-seul` : ce contrôle seul (après un changement de menu, avant `check:navigateur` complet).
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const page = await ctx.newPage();
-  await page.goto(pages[0], { waitUntil: 'domcontentloaded' }).catch(() => {});
+  let page = await ctx.newPage();
+  [page] = await aller(page, pages[0], { waitUntil: 'domcontentloaded' });
   for (const w of [1024, 1100, 1280, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });
     await page.waitForTimeout(150);
@@ -432,9 +460,66 @@ for (const [vw, vh, label] of LARGEURS) {
       }
       const over = document.documentElement.scrollWidth - innerWidth;
       if (over > 1) out.push(`débordement horizontal de ${over} px (sous-menu de droite à ouvrir vers la gauche : right-0)`);
+      // 2026-11-26 (menu allemand à 1 440 px, 7 entrées ou moins) : le menu peut déborder DANS l'en-tête sans faire
+      // défiler la page (intitulés en nowrap qui sortent de la barre ou passent sur le logo). On mesure la barre et
+      // les recouvrements entre éléments visibles de la première ligne.
+      if (nav) {
+        // sous-menus fermés en invisible/opacity-0 : ni affichés ni cliquables, on les retire le temps de mesurer (uaepriceindex, 2026-11-29)
+        const caches = [...nav.querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return s.display !== 'none' && (s.visibility === 'hidden' || s.opacity === '0'); });
+        const avant = caches.map((e) => e.style.display); caches.forEach((e) => { e.style.display = 'none'; });
+        for (const bar of nav.querySelectorAll(':scope > div, :scope > div > div')) {
+          if (getComputedStyle(bar).display === 'none') continue;
+          const trop = bar.scrollWidth - bar.clientWidth;
+          if (trop > 1) out.push(`en-tête trop plein : ${trop} px de trop dans la barre du menu — intitulés plus courts, moins d'entrées, ou menu ☰ jusqu'à 1 280 px (xl)`);
+        }
+        // liens des sous-menus <details> fermés : Chrome leur donne une taille sans les peindre (aubenefitscalc, 2026-11-30)
+        const vis = [...nav.querySelectorAll('a, button, select')].map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && r.top < 120 && e.checkVisibility());
+        for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+          const [a, ra] = vis[i], [b, rb] = vis[j];
+          if (a.contains(b) || b.contains(a)) continue;
+          const x = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), y = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+          if (x > 2 && y > 2) out.push(`« ${(a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 20)} » et « ${(b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 20)} » se recouvrent dans l'en-tête`);
+        }
+        caches.forEach((e, k) => { e.style.display = avant[k]; });
+      }
       return out;
     });
     for (const i of issues) faults.push(`[menu ${w}] ${i}`);
+  }
+  await ctx.close();
+  if (faults.length || MENU_SEUL) {
+    await browser.close(); server?.close();
+    console.log(`check-layout${MENU_SEUL ? ' --menu-seul' : ''}: menu à 1 024, 1 100, 1 280, 1 440 px, ${faults.length} défaut(s)${faults.length && !MENU_SEUL ? ' — pages non balayées : corriger le menu d\'abord' : ''}`);
+    for (const f of faults) console.log('  ' + f);
+    process.exit(faults.length ? 1 : 0);
+  }
+}
+// 390 px, c'est l'iPhone récent. La moitié du parc Android est à 360, et un
+// iPhone SE ou un affichage agrandi descend à 320 : c'est là que les
+// débordements apparaissent, et le contrôle ne les voyait pas
+// (netsalaire.com, 2026-09-24 — six pages se balayaient latéralement).
+const LARGEURS = [[1440, 900, 'desktop'], [390, 844, 'mobile'], [360, 780, 'mobile 360'], [320, 720, 'mobile 320']];
+for (const [vw, vh, label] of LARGEURS) {
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh } });
+  let page = await ctx.newPage();
+  let overChecked = false;
+  for (const u of pages) {
+    // Pas de `networkidle` : une balise de mesure chargée par un setTimeout
+    // suffit à ce que le réseau ne retombe jamais au repos, et chaque page
+    // consommait alors ses 30 secondes de délai (netsalaire.com, 2026-09-24).
+    [page] = await aller(page, u, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(250);
+    const issues = await page.evaluate(inspect, EDITORIAL);
+    if (label === 'desktop' && !overChecked && await page.locator('main form input[inputmode="decimal"]:visible').count()) {
+      overChecked = true; issues.push(...await hydration(browser, u)); issues.push(...await overMax(page));
+    }
+    if (label === 'mobile') {
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (over > 1) issues.push(`débordement horizontal de ${over} px`);
+      else { const r = await page.evaluate(debordeReplis); if (r) issues.push(r); }
+    }
+    const path = u.replace(base, '') || '/';
+    for (const i of issues) if (label === 'desktop' || !/contenu décentré|rangée|blanc avant le titre|unité «|^liste #/.test(i)) faults.push(`[${label}] ${path} — ${i}`);
   }
   await ctx.close();
 }

@@ -58,7 +58,7 @@ export default defineGuide({
 <h2>Il calendario mese per mese</h2>
 <p>La tabella divide la NASpI dell’esempio in periodi di trenta giorni dalla decorrenza, lo stesso ritmo con cui la legge conta i mesi di fruizione e la riduzione. I pagamenti dell’INPS seguono invece il mese del calendario, per cui un accredito può comprendere giorni di due periodi diversi, a volte uno pieno e uno già ridotto. L’ultimo periodo è più breve: copre solo i giorni rimasti fino al ${s.fine ? h.date(s.fine) : '–'}.</p>
 ${tabella(h, true)}
-<!--mini:scadenza-->
+<p><a data-lien-outil href="/it/domanda-naspi/">Calcola il primo giorno di NASpI dalle tue date</a></p>
 <h2>Netto e trattenute</h2>
 <p>Ogni pagamento è già al netto dell’IRPEF, perché l’INPS fa da sostituto d’imposta. L’imposta si calcola sull’anno solare: i mesi che cadono a gennaio ripartono con detrazioni nuove, e il netto può cambiare anche se il lordo è lo stesso. Il dettaglio del calcolo è nella pagina sulla ${h.a('naspi-netta', 'NASpI netta')}; il calo del lordo dopo i primi mesi in quella sulla ${h.a('riduzione-naspi', `riduzione del ${h.pct(h.P.naspi.riduzione_mensile, 0)}`)}.</p>
 <h2>Che cosa può bloccare i pagamenti</h2>
@@ -92,7 +92,7 @@ ${tabella(h, true)}
 <h2>The calendar, month by month</h2>
 <p>The table splits the example claim into thirty-day periods from the start date, the same rhythm the law uses to count benefit months and the cut. INPS payments follow calendar months instead, so one payment can include days from two periods, sometimes one at the full rate and one already reduced. The last period is shorter: it only covers the days left until ${s.fine ? h.date(s.fine) : '–'}.</p>
 ${tabella(h, false)}
-<!--mini:scadenza-->
+<p><a data-lien-outil href="/en/naspi-claim/">Work out the first day of NASpI from your dates</a></p>
 <h2>Net pay and deductions</h2>
 <p>Each payment already has IRPEF, the national income tax, taken off, because INPS acts as withholding agent. Tax is worked out on the calendar year: months falling in January start again with fresh credits, so the net can change even when the gross does not. The full sum is on the page about ${h.a('naspi-netta', 'net NASpI')}; the drop in gross after the first months on the one about the ${h.a('riduzione-naspi', `${h.pct(h.P.naspi.riduzione_mensile, 0)} monthly reduction`)}.</p>
 <h2>What can hold payments up</h2>

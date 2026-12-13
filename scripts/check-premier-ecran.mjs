@@ -70,11 +70,15 @@ function mesure() {
   const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   // Curseurs ARIA compris (globalfinancepro.com, 2026-10-12 : les sliders n'étaient pas vus).
   // Champs désactivés exclus : une liste à cocher Markdown (cases disabled) n'est pas un simulateur (cartegrisesimple.fr, 2026-10-12).
-  const ctrlSel = 'input:not([type=hidden]):not([type=search]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button[aria-pressed], [role=slider], [role=spinbutton]';
+  // La case « lire tout » du résumé replié (Clamp, .clamp-toggle) n'est pas un champ : sur une page dont l'outil est
+  // remplacé par un lien `data-lien-outil`, elle était prise pour un simulateur → « résultat introuvable » (probatepoa,
+  // steuernselbststaendige, 2026-11-26).
+  const ctrlSel = 'input:not([type=hidden]):not([type=search]):not([disabled]):not(.clamp-toggle), select:not([disabled]), textarea:not([disabled]), button[aria-pressed], [role=slider], [role=spinbutton]';
   const inMain = ctrlSel.split(',').map((x) => `main ${x.trim()}`).join(', ');
   // Un formulaire de contact ou de lettre d'information (e-mail, zone de texte) n'est pas un simulateur :
   // sans cette exclusion, les pages sans calculateur de netsalaire.com étaient signalées (2026-10-12).
-  const contact = (f) => !!f.querySelector('input[type=email], textarea') || /contact|newsletter|subscribe|mailto:/i.test((f.getAttribute('action') || '') + ' ' + (f.id || '') + ' ' + (f.className || ''));
+  // une zone de texte d'une ligne qui grandit (rows=1 ou field-sizing:content) est un champ de simulateur, pas un message (verifactuhoy, 2026-11-30)
+  const contact = (f) => !!f.querySelector('input[type=email]') || [...f.querySelectorAll('textarea')].some((x) => x.getAttribute('rows') !== '1' && getComputedStyle(x).fieldSizing !== 'content') || /contact|newsletter|subscribe|mailto:/i.test((f.getAttribute('action') || '') + ' ' + (f.id || '') + ' ' + (f.className || ''));
   const forms = [...document.querySelectorAll('main form')].filter((f) => !contact(f) && !f.closest('[data-simulateur-secondaire]') && !f.hasAttribute('data-simulateur-secondaire') && [...f.querySelectorAll(ctrlSel)].some(vis));
   // Un simulateur sans <form> (boutons et champs dans un bloc) : premier bloc de main qui a un champ.
   let calc = forms[0];
@@ -142,6 +146,7 @@ for (const u of urls) {
   const coupees = await borne(phone.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d');
     return [...document.querySelectorAll('main select')].filter((s) => {
+      if (s.parentElement?.querySelector('[data-choix]')) return false; // SelectField de la trame : libellé entier affiché dessous, select transparent (lot 7, 2026-11-30)
       const r = s.getBoundingClientRect(); if (!r.width || r.width >= innerWidth * 0.6) return false;
       const cs = getComputedStyle(s); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const txt = s.options[s.selectedIndex]?.text || '';

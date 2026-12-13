@@ -1,7 +1,8 @@
 import { SITE_NAMES, SITE_URL, LAST_UPDATED, AUTHOR_NAME, CONTACT_EMAIL, CURRENCY, LANG_TAGS, AUTHOR_DESC, LEGAL, AUTHOR_SAME_AS, SITE_FOUNDED, KNOWS_ABOUT } from '../data/site-config';
 import { route, type Locale } from '../i18n/routes';
 
-export interface FAQItem { q: string; a: string }
+/** `open` : question ouverte au chargement (la plus demandée), testeurs naïfs du 2026-11-08. */
+export interface FAQItem { q: string; a: string; open?: boolean }
 const inLang = (l: Locale) => LANG_TAGS[l];
 const name = (l: Locale) => SITE_NAMES[l];
 const sameAs = () => (AUTHOR_SAME_AS.length ? AUTHOR_SAME_AS : undefined);

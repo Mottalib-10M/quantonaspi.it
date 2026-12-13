@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import DateField from '../ui/DateField';
-import { Shell, Head, Rows, Note, MethodLink, Row2 } from '../calc/kit';
+import { Shell, Head, Rows, Note, EtapeSuivante, MethodLink, Row2 } from '../calc/kit';
 import { simula, anticipazione, mediaDaRal, addDays } from '../../lib/engine/index';
 import { P } from '../../lib/engine/params';
 import { readParams, updateURL } from '../../lib/url-state';
@@ -41,11 +41,11 @@ export default function AnticipoTool({ lang: l, id = 'anticipo', today, methodHr
   const form = (
     <>
       <Row2>
-        <NumberField id={`${id}-r`} label={T(l, 'Retribuzione lorda annua (RAL)', 'Gross annual pay (RAL)')} value={ral} onChange={setRal} unit="€" max={2_000_000} help={T(l, 'Quella del lavoro che hai perso', 'From the job you lost')} />
-        <NumberField id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600} help={T(l, `Ne contano al massimo ${num(P.naspi.settimane_riferimento_max, l)}`, `At most ${num(P.naspi.settimane_riferimento_max, l)} count`)} />
+        <NumberField lang={l} id={`${id}-r`} label={T(l, 'Retribuzione lorda annua (RAL)', 'Gross annual pay (RAL)')} value={ral} onChange={setRal} unit="€" max={2_000_000} help={T(l, 'Quella del lavoro che hai perso', 'From the job you lost')} />
+        <NumberField lang={l} id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600} help={T(l, `Ne contano al massimo ${num(P.naspi.settimane_riferimento_max, l)}`, `At most ${num(P.naspi.settimane_riferimento_max, l)} count`)} />
       </Row2>
       <Row2>
-        <NumberField id={`${id}-e`} label={T(l, 'Età alla domanda di NASpI', 'Age when you applied for NASpI')} value={eta} onChange={setEta} unit={T(l, 'anni', 'years')} max={120} />
+        <NumberField lang={l} id={`${id}-e`} label={T(l, 'Età alla domanda di NASpI', 'Age when you applied for NASpI')} value={eta} onChange={setEta} unit={T(l, 'anni', 'years')} max={120} />
         <SelectField id={`${id}-m`} label={T(l, 'Mesi di NASpI già ricevuti', 'NASpI months already paid')} value={String(Math.min(ricevuti, Math.max(max, 0)))} onChange={(x) => setRicevuti(Number(x))}
           options={Array.from({ length: Math.max(max, 1) }, (_, k) => ({ value: String(k), label: k === 0 ? T(l, 'Nessuno', 'None') : T(l, `${k} ${k === 1 ? 'mese' : 'mesi'}`, `${k} ${k === 1 ? 'month' : 'months'}`) }))} />
       </Row2>
@@ -66,8 +66,9 @@ export default function AnticipoTool({ lang: l, id = 'anticipo', today, methodHr
       ]} />
       {a.dueRate && <Note>{T(l, 'La seconda rata arriva solo se non sei stato riassunto come dipendente e non hai una pensione diretta (salvo l’assegno ordinario di invalidità).', 'The second instalment is paid only if you have not been hired as an employee again and have no direct pension (the ordinary disability allowance excepted).')}</Note>}
       <Note>{T(l, 'Importi lordi: l’anticipazione non dà contributi figurativi e va restituita per intero se torni a lavorare da dipendente prima della fine del periodo coperto.', 'Gross amounts: the advance earns no notional contributions and must be repaid in full if you take a job as an employee before the period it covers ends.')}</Note>
+      <EtapeSuivante texte={T(l, 'Apri la partita IVA o firma la quota, poi invia la domanda di anticipazione sul sito INPS.', 'Start the business or sign the co-op share, then send the advance claim on the INPS website.')} />
       <MethodLink href={methodHref} lang={l} />
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  return <Shell id={id} lang={l} suppose={T(l, `Esempio: ${eur(defaultRal, l, 0)} lordi all’anno, ${num(defaultRicevuti, l)} mesi già ricevuti`, `Example: ${eur(defaultRal, l, 0)} gross a year, ${num(defaultRicevuti, l)} months already paid`)} form={form} result={result} />;
 }

@@ -45,6 +45,9 @@ def exceptions():
 
 EXC = exceptions()
 PAYS = tuple(c.lower() for c in COUNTRY)
+# Noms d'espèces ou de choses qui commencent par un pays sans parler de lui (yardcritterlaws.com, 2026-12-06).
+PAS_PAYS = ('canada goose', 'canada geese', 'canada thistle', 'canada lynx', 'canada jay')
+ouvre_par_pays = lambda tl: tl.startswith(PAYS) and not tl.startswith(PAS_PAYS) and not tl.startswith(EXC)
 GABARIT = re.compile(r'\{\{|\}\}|__[A-Z_]+__|%%|\$\{|\bundefined\b|\bNaN\b|\[object Object\]')
 # « null » : marqueur de gabarit en anglais, français, etc., mais mot courant en allemand
 # (« null Euro », « Null-Prozent-Finanzierung ») et en norvégien (« null kroner ») — RECETTE §26 du
@@ -67,6 +70,7 @@ if sys.argv[1:] == ['--test']:   # non-régression : python3 check-snippets.py -
            ('Prix undefined €', 'fr', True), ('NaN € par mois', 'fr', True), ('Titre {{ titre }}', 'de', True),
            ('Nullement obligatoire', 'fr', False), ('Annulled contract', 'en', False)]
     rate = [(t, l) for t, l, att in cas if gabarit(t, l) != att]
+    rate += [t for t, att in [('Canada geese on your lawn: what the law allows', False), ('Canada salary calculator', True)] if ouvre_par_pays(t.lower()) != att]
     print('check-snippets --test :', 'OK' if not rate else f'ÉCHEC {rate}', f'({len(cas)} cas)')
     sys.exit(1 if rate else 0)
 
@@ -108,7 +112,7 @@ for f in sorted(glob.glob(os.path.join(sortie, '**', '*.html'), recursive=True))
     elif not dmin <= len(d) <= dmax:
         pb.append(f'description {len(d)} car. (attendu {dmin}-{dmax})')
     tl = t.lower()
-    if tl.startswith(PAYS) and not tl.startswith(EXC):
+    if ouvre_par_pays(tl):
         pb.append('titre ouvert par le pays : terme-cle d\'abord, pays ensuite')
     elif GENERIC_START.match(tl) and not tl.startswith(EXC):
         pb.append(f'titre ouvert par « {t.split()[0]} » : terme-cle d\'abord')

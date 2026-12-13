@@ -12,7 +12,10 @@ export const YEAR = 2026;
 export const SITE_FOUNDED = '2026';
 /** Une locale par langue (RECETTE §4) : virgule décimale en italien, point en anglais. */
 export const LOCALE_BY_LANG: Record<string, string> = { it: 'it-IT', en: 'en-GB' };
-export const LAST_UPDATED = '2026-11-01';
+/** Date du dernier vrai changement du contenu, écrite par scripts/date-maj.mjs avant chaque build (IV.8.2). Jamais à la main. */
+export { date as LAST_UPDATED } from './date-maj.json';
+/** Variante de squelette 1-3 (place de la FAQ et des sources) : accueils ≤ 30 % de blocs communs (check-regles). */
+export const TRAME_VARIANTE = 2;
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"it": "Editore di simulatori indipendenti sulla NASpI: importo lordo e netto, durata, riduzione mensile, anticipazione e cumulo con il lavoro", "en": "Publisher of independent simulators on Italy's NASpI unemployment benefit: gross and net amount, duration, monthly cut, lump sum and work"};
 export const AUTHOR_DESC: Record<string, string> = {"it": "Radif Partners legge il decreto legislativo n. 22 del 2015, le leggi di bilancio, le circolari e i messaggi dell'INPS e il TUIR, e ne ricava simulatori che girano interamente nel browser: importo lordo e netto della NASpI, durata, riduzione del 3% al mese, calendario dei pagamenti, anticipazione in un'unica soluzione e cumulo con un lavoro. Radif Partners non è l'INPS, non è un patronato e non dà consulenza.", "en": "Radif Partners reads Legislative Decree 22/2015, Italy's budget laws, INPS circulars and messages and the income tax code, and turns them into simulators that run entirely in your browser: gross and net NASpI, duration, the 3% monthly cut, the payment calendar, the lump-sum advance and combining the benefit with work. It is not INPS or a patronato and gives no advice."};
@@ -33,7 +36,7 @@ export const CONSENT_MODE: 'opt-in' | 'notice' | 'none' = 'none';
  *  avec cookies _ga / _ga_<ID> (390 jours), sans bandeau, publicité refusée. Créée par
  *  `seo-platform/scripts/create-ga4.ts accounts/372759688` (RECETTE §15.3, étape 15), puis
  *  pages légales régénérées : `python3 scripts/gen-legal-pages.py .`. Vide = pas de GA4. */
-export const GA4_ID = '';
+export const GA4_ID = 'G-BM1DMDB3M2';
 /** Projet Microsoft Clarity (compte amradif), chargé sans cookie. Vide = aucune mesure. */
 export const CLARITY_ID = '';
 export const INDEXNOW_KEY = '7ad4aa1d52e6174fc0af2b32d156eb8b';

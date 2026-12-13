@@ -23,7 +23,10 @@ html { font-size: 17px; } body { line-height: 1.65; } .tabular-nums { font-varia
 /* Titres : césure selon la langue de la page, jamais de débordement sur mobile (RECETTE §10.3). */
 h1, h2, h3, h4 { overflow-wrap: break-word; }
 /* Césure seulement là où les mots composés débordent (« Versicherungspflichtverhältnis ») ; en anglais elle coupait « bid-ding » (sg-car-cost, 2026-10-24). */
-:is(:lang(de), :lang(nl), :lang(fi), :lang(sv), :lang(da), :lang(nb), :lang(no), :lang(is), :lang(hu), :lang(et)) :is(h1, h2, h3, h4) { hyphens: auto; }
+:is(:lang(de), :lang(fi), :lang(sv), :lang(da), :lang(nb), :lang(no), :lang(is), :lang(hu), :lang(et)) :is(h1, h2, h3, h4) { hyphens: auto; }
+/* 2026-12-12 (efietswijzer.nl, testeurs naïfs) : pas de césure automatique dans les titres néerlandais (« wel-ke »,
+   « actie-radius ») ; le mot passe à la ligne, overflow-wrap reste le filet contre le débordement à 390 px. */
+:lang(nl) :is(h1, h2, h3, h4) { hyphens: manual; overflow-wrap: break-word; }
 
 /* Rythme vertical (RECETTE §10.3) : le contenu ne touche jamais le calculateur. */
 .rechner { margin-bottom: 3rem; }
@@ -42,6 +45,40 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .tableau-defile.fin { box-shadow: none; }
 }
 
+/* Fiches empilées (testeurs naïfs du 2026-11-08, lib/tableaux.ts) : le défilement avec ombre ne
+   suffisait pas, trois testeurs sur trois lisaient « $2,00( » au bord sans faire glisser. Sous
+   768 px, un tableau de 3 colonnes ou plus, ou qui déborde (classe .empile posée au build par
+   ContentTable / tableHtml ou par le script de BaseLayout), devient une fiche par ligne : la première cellule en titre, chaque autre valeur précédée du nom
+   de sa colonne (data-label). En-tête gardé pour les lecteurs d'écran. Un tableau de deux
+   colonnes qui tient dans l'écran n'est pas touché. */
+@media (max-width: 767px) {
+  main table.empile, main :not(.overflow-x-auto) > table.empile { display: block; overflow: visible; box-shadow: none; width: 100%; }
+  table.empile thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  table.empile caption { display: block; text-align: left; }
+  table.empile tbody, table.empile tr, table.empile :is(td, th) { display: block; width: 100%; }
+  table.empile tr { border-bottom: 1px solid var(--color-navy-200); padding: .55rem 0; }
+  table.empile :is(td, th) { border: 0; padding: .15rem 0; text-align: left; background: transparent; }
+  table.empile :is(td, th):first-child { font-weight: 600; color: var(--color-navy-900); }
+  table.empile :is(td, th):not(:first-child) { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; text-align: right; }
+  table.empile :is(td, th):not(:first-child)::before { content: attr(data-label); flex: 0 1 55%; text-align: left; font-weight: 500; color: var(--color-navy-600); }
+  table.empile :is(td, th):not(:first-child):is([data-label=""], :not([data-label]))::before { content: none; }
+  .overflow-x-auto:has(> table.empile) { overflow: visible; box-shadow: none; }
+  /* Texte long dans une fiche (data-long, lib/tableaux.ts ; testeurs naïfs du 2026-11-14) : sous son libellé, à gauche. */
+  table.empile td[data-long]:not(:first-child) { display: block; text-align: left; }
+  table.empile td[data-long]:not(:first-child)::before { display: block; }
+  /* Titre de la fiche (lib/tableaux.ts, ficheTitre) : un rang ou un nombre seul en 1re colonne cède le titre à la
+     colonne suivante (data-titre="2") et reste dans la fiche avec son libellé ; un nombre qui reste titre garde le
+     nom de sa colonne devant lui (« Personas: 3 »). */
+  table.empile[data-titre] tr { display: flex; flex-direction: column; }
+  table.empile[data-titre] :is(td, th):nth-child(2) { order: -1; display: block; text-align: left; font-weight: 600; color: var(--color-navy-900); }
+  table.empile[data-titre] :is(td, th):nth-child(2)::before { content: none; }
+  table.empile[data-titre] :is(td, th):first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; text-align: right; font-weight: 400; color: var(--color-navy-700); }
+  table.empile[data-titre] :is(td, th):first-child::before { content: attr(data-label); flex: 0 1 55%; text-align: left; font-weight: 500; color: var(--color-navy-600); }
+  table.empile[data-titre] :is(td, th):first-child:empty { display: none; } /* ligne de total sans rang */
+  table.empile:not([data-titre]) :is(td, th):first-child:not([data-label=""])[data-label]::before { content: attr(data-label) ": "; font-weight: 500; color: var(--color-navy-600); }
+  :lang(fr) table.empile:not([data-titre]) :is(td, th):first-child:not([data-label=""])[data-label]::before { content: attr(data-label) "\00a0: "; }
+}
+
 /* Aide d'un champ (RECETTE §10.3) : dans une rangée à deux champs, si le voisin de droite n'a pas
    d'aide, celle du champ de gauche s'étend sur toute la rangée au lieu de s'enrouler sur 3 à 8
    lignes dans une demi-colonne. La rangée sert de conteneur (100cqw = sa largeur exacte) et les
@@ -52,6 +89,12 @@ form .grid-cols-\[1fr_auto\] { grid-template-columns: minmax(0, 1fr) auto; }
 form :is(.grid-cols-2, .grid-cols-\[1fr_auto\]) > * { grid-template-columns: minmax(0, 1fr); }
 form :is(.grid-cols-2, .grid-cols-\[1fr_auto\]) > :first-child > [id$="-help"] { width: 100cqw; }
 form :is(.grid-cols-2, .grid-cols-\[1fr_auto\]):has(> :nth-child(2) [id$="-help"]) > :first-child > [id$="-help"] { width: auto; }
+/* Sous 640 px, un champ par ligne (check-premier-ecran) : les grilles de formulaire
+   en grid-cols-2 passent sur une colonne, même sans préfixe sm: dans le composant. */
+@media (max-width: 639.98px) { form .grid-cols-2 { grid-template-columns: minmax(0, 1fr); } }
+/* §17.2 (2026-11-29, 23 sites sur 29) : formulaire long à côté d'un résultat court : le résultat suit la lecture
+   au lieu de laisser un grand vide ; seulement sur un écran assez haut pour le montrer en entier. */
+@media (min-width: 640px) and (min-height: 700px) { .rechner-mini [data-resultat-mini] { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-y: auto; } }
 
 /* §10.2 : la typographie porte le design. Titres en serif, corps en sans-serif ;
    tableaux de style journal (filet sous l'en-tete, pas de bordures verticales,
@@ -61,15 +104,42 @@ h1 { font-weight: 700; } h2 { font-weight: 650; } h3 { font-weight: 600; }
 .prose table, table.journal { font-variant-numeric: tabular-nums; border-collapse: collapse; }
 .prose thead th, table.journal thead th { font-variant: small-caps; letter-spacing: .02em; border-bottom: 1px solid var(--color-navy-300); background: transparent; }
 .prose td, .prose th, table.journal td, table.journal th { border-left: 0; border-right: 0; }
+
+/* Résumé replié (Clamp.astro, RECETTE §26 et testeurs naïfs du 2026-11-08) : UN <p> dans le HTML ;
+   l'écran montre au moins deux phrases entières, « Lire tout le paragraphe » déplie la suite sans
+   JavaScript. check-premier-ecran vérifie que ces règles sont là. */
 @layer components {
-  /* Chapeau replié (RECETTE §26, 2026-10-02) : un seul <p> dans le HTML, l'écran montre les
-     premières phrases entières, « Lire la suite » déplie le reste sans JavaScript. */
   .clamp { position: relative; }
   .clamp-rest { display: none; }
   .clamp-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .clamp-toggle:checked ~ p .clamp-rest { display: inline; }
   .clamp-toggle:checked ~ .clamp-more { display: none; }
-  .clamp > p { display: inline; }
-  .clamp-more { display: inline-block; cursor: pointer; margin-left: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--color-accent-700); text-decoration: underline; text-underline-offset: 3px; }
+  .clamp-more { display: inline-block; cursor: pointer; margin-top: .25rem; font-size: .875rem; font-weight: 600; color: var(--color-accent-700); text-decoration: underline; text-underline-offset: 3px; }
   .clamp-toggle:focus-visible ~ .clamp-more { outline: 2px solid var(--color-accent-500); outline-offset: 3px; }
 }
+
+/* Lisibilité des aides et des résultats (testeurs naïfs du 2026-11-10, 11 sites sur 11) : le texte
+   d'aide en text-xs gris clair (navy-500) n'était pas lu par le testeur de 61 ans, et les tableaux de
+   résultat coupaient les libellés sur 3 ou 4 lignes au téléphone. Aides de champ, hypothèses et note
+   de résultat passent à 15 px en navy-700 ; sous 480 px, chaque ligne de résultat met le libellé sur
+   toute la largeur et la valeur dessous, en gras. Les alertes de saisie (role="status") gardent leur style. */
+p[id$="-help"]:not([role="status"]), [data-fixe], [data-actuellement], [aria-live] > p.text-xs:not([data-exemple]) {
+  font-size: .9375rem; line-height: 1.45; color: var(--color-navy-700);
+}
+@media (max-width: 479px) {
+  [aria-live] table tr:has(> td + td) { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  [aria-live] table tr > td:first-child:not(:only-child) { flex: 1 1 100%; padding-bottom: 0; padding-right: 0; hyphens: manual; overflow-wrap: normal; }
+  [aria-live] table tr:has(> td + td) { border-top: 1px solid var(--color-navy-200); padding: .3rem 0; }
+  [aria-live] table tr > td + td { flex: 1 1 100%; padding-top: .1rem; text-align: left; font-weight: 600; }
+}
+
+/* Texte long dans un tableau (data-long, lib/tableaux.ts) : jamais aligné à droite, même dans une colonne de chiffres
+   (testeurs naïfs du 2026-11-14, MASTERFACTORY §17.9). */
+main td[data-long] { text-align: left; }
+
+/* Champs en subgrid : quand le formulaire est étiré à la hauteur du résultat voisin, ses rangées ne doivent pas s'étirer (trous entre libellé, case et aide). */
+:where(form, div, fieldset):has(> .grid-rows-subgrid) { align-content: start; }
+/* Dans une grille, le cadre du formulaire s'arrête sous ses champs au lieu de s'étirer à la hauteur du résultat. */
+.grid > form:has(> .grid-rows-subgrid) { align-self: start; }
+/* Mini-simulateur posé dans le bandeau : sa marge vient du bandeau. */
+.mini-hero > * > .rechner-mini, .mini-hero .rechner-mini { margin: 0; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-nombres.mjs — les montants sont-ils lisibles ? (RECETTE-SITE.md §4.1)
+ * check-nombres.mjs — les montants sont-ils lisibles ? (MASTERFACTORY-SITE.md §4.1)
  *
  * Signale les champs de saisie qui affichent un nombre brut : cinq chiffres ou plus
  * sans separateur de milliers, ou trois decimales et plus apres la virgule.
@@ -123,3 +123,5 @@ for (const u of [...urls].slice(0, 40)) {
 await b.close(); srv.close();
 console.log(`  ${vues} page(s), ${fautes.length} champ(s) mal formaté(s)`);
 [...new Set(fautes)].slice(0, 12).forEach((f) => console.log('    ' + f));
+// Bloquant depuis le 2026-11-10 (ajouté à `npm run check`) : un défaut vu doit arrêter la publication.
+process.exit(fautes.length ? 1 : 0);

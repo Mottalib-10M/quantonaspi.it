@@ -49,7 +49,7 @@ export default defineGuide({
     body: (h) => {
       const s = sim(h, R), N = h.P.naspi, top = h.M.mediaAlMassimale(), an = anticipo(h);
       const cu = h.M.cumulo('subordinato', PART_TIME, s.importo);
-      return `<h2>Oltre il massimale l’importo è fermo</h2>
+      return `<h2>NASpI con 3.500 euro di stipendio: l’importo è fermo al massimo</h2>
 <p>L’${h.src('dlgs22', 'articolo 4 del d.lgs. n. 22 del 2015')} calcola la NASpI in due quote e la chiude con un tetto. Nel 2026 il tetto è di ${h.eur(N.importo_massimo, 2)} al mese, secondo la ${h.src('circ4', 'circolare INPS n. 4 del 2026')}, e scatta con una media di ${h.eur(top, 2)}. Con ${h.eur(R)} sei oltre di ${h.eur(R - top, 2)}: il conto teorico sarebbe ${h.eur(s.base, 2)} più ${h.eur(s.eccedenza, 2)}, cioè ${h.eur(s.base + s.eccedenza, 2)}, e il tetto ne toglie ${h.eur(s.tagliato, 2)}. Sembra poco, ma è l’effetto più visibile di una regola più ampia: al tuo livello la NASpI non dipende più dallo stipendio. Chi guadagna il doppio prende la stessa cifra. Nella tabella l’ultima colonna mostra quanto la regola taglia al crescere della media; la pagina sul ${h.a('massimale-naspi', 'massimale della NASpI')} spiega come cambia il tetto ogni anno.</p>
 ${tabMedie(h, [3000, top, R, 4000, 5000, 6000], 'Primo mese di NASpI per retribuzione media, oltre il massimo 2026')}
 <h2>Quanto dello stipendio resta fuori</h2>
@@ -84,7 +84,7 @@ ${tabMesi(h, R, undefined, undefined, PICK, 'Mesi chiave della NASpI all’impor
     body: (h) => {
       const s = sim(h, R), N = h.P.naspi, top = h.M.mediaAlMassimale(), an = anticipo(h);
       const cu = h.M.cumulo('subordinato', PART_TIME, s.importo);
-      return `<h2>Above the cap the amount stands still</h2>
+      return `<h2>NASpI on €3,500 monthly pay: the amount is stuck at the cap</h2>
 <p>${h.src('dlgs22', 'Article 4 of Legislative Decree 22 of 2015')} works NASpI out in two slices and closes it with a cap. In 2026 the cap is ${h.eur(N.importo_massimo, 2)} a month, under ${h.src('circ4', 'INPS circular 4 of 2026')}, and it kicks in on an average of ${h.eur(top, 2)}. On ${h.eur(R)} you are ${h.eur(R - top, 2)} past it: the theoretical sum would be ${h.eur(s.base, 2)} plus ${h.eur(s.eccedenza, 2)}, so ${h.eur(s.base + s.eccedenza, 2)}, and the cap removes ${h.eur(s.tagliato, 2)}. It looks small, but it is the most visible effect of a wider rule: at your level NASpI no longer depends on pay. Someone earning twice as much gets the same figure. In the table the last column shows how much the rule cuts as the average rises; the page on the ${h.a('massimale-naspi', 'NASpI maximum')} explains how the cap changes each year.</p>
 ${tabMedie(h, [3000, top, R, 4000, 5000, 6000], 'First month of NASpI by average pay, above the 2026 maximum')}
 <h2>How much of your pay is left out</h2>

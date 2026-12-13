@@ -7,7 +7,7 @@ import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import Toggle from '../ui/Toggle';
 import DateField from '../ui/DateField';
-import { Shell, Head, Rows, Note, MethodLink, Row2 } from '../calc/kit';
+import { Shell, Head, Rows, Note, EtapeSuivante, MethodLink, Row2 } from '../calc/kit';
 import { requisiti, durata, addDays, MOTIVI, type Motivo } from '../../lib/engine/index';
 import { P } from '../../lib/engine/params';
 import { readParams, updateURL } from '../../lib/url-state';
@@ -44,18 +44,18 @@ export default function RequisitiTool({ lang: l, id = 'requisiti', today, method
     <>
       <SelectField id={`${id}-m`} label={T(l, 'Come è finito il rapporto di lavoro', 'How the job ended')} value={motivo} onChange={(x) => setMotivo(x as Motivo)} options={MOTIVI.map((m) => ({ value: m, label: MOTIVO_LABEL[m][l] }))} />
       <Row2>
-        <NumberField id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600} help={T(l, `Ne servono almeno ${num(P.naspi.settimane_minime, l)}`, `You need at least ${num(P.naspi.settimane_minime, l)}`)} />
+        <NumberField lang={l} id={`${id}-s`} label={T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years')} value={sett} onChange={setSett} max={600} help={T(l, `Ne servono almeno ${num(P.naspi.settimane_minime, l)}`, `You need at least ${num(P.naspi.settimane_minime, l)}`)} />
         <DateField id={`${id}-c`} label={T(l, 'Ultimo giorno di lavoro', 'Last day of work')} value={fine} onChange={setFine} />
       </Row2>
       <Row2>
         <Toggle id={`${id}-d`} label={T(l, `Dimissioni da un tempo indeterminato nei ${num(D.finestra_mesi, l)} mesi prima?`, `Resigned a permanent job in the ${num(D.finestra_mesi, l)} months before?`)} value={rec ? '1' : '0'} onChange={(x) => setRec(x === '1')} options={[{ value: '0', label: 'No' }, { value: '1', label: T(l, 'Sì', 'Yes') }]} />
-        <NumberField id={`${id}-k`} label={T(l, 'Settimane di contributi da allora', 'Weeks of contributions since then')} value={da} onChange={setDa} max={600} help={rec ? T(l, `Ne servono ${num(D.settimane_minime, l)} nel nuovo lavoro`, `${num(D.settimane_minime, l)} needed in the new job`) : T(l, 'Conta solo se hai risposto sì', 'Only counts if you answered yes')} />
+        <NumberField lang={l} id={`${id}-k`} label={T(l, 'Settimane di contributi da allora', 'Weeks of contributions since then')} value={da} onChange={setDa} max={600} help={rec ? T(l, `Ne servono ${num(D.settimane_minime, l)} nel nuovo lavoro`, `${num(D.settimane_minime, l)} needed in the new job`) : T(l, 'Conta solo se hai risposto sì', 'Only counts if you answered yes')} />
       </Row2>
     </>
   );
   const result = (
     <>
-      <Head label={T(l, 'Mi spetta la NASpI?', 'Am I entitled to NASpI?')} value={r.ok ? T(l, 'Sì', 'Yes') : 'No'} sub={msg[r.esito][l]} />
+      <Head label={T(l, 'Mi spetta la NASpI?', 'Am I entitled to NASpI?')} value={T(l, r.ok ? 'sì' : 'no', r.ok ? 'yes' : 'no')} reponse={msg[r.esito][l]} ton={r.ok ? 'favorable' : 'defavorable'} />
       <Rows rows={[
         [T(l, 'Cessazione involontaria', 'Involuntary job loss'), r.esito === 'no_motivo' ? 'No' : T(l, 'Sì', 'Yes')],
         [T(l, `Almeno ${num(P.naspi.settimane_minime, l)} settimane in 4 anni`, `At least ${num(P.naspi.settimane_minime, l)} weeks in 4 years`), sett >= P.naspi.settimane_minime ? T(l, 'Sì', 'Yes') : 'No'],
@@ -64,8 +64,9 @@ export default function RequisitiTool({ lang: l, id = 'requisiti', today, method
       ]} />
       {r.esito === 'no_motivo' && <Note>{T(l, 'Restano coperte le dimissioni per giusta causa, quelle nel periodo tutelato di maternità o paternità e la risoluzione consensuale in conciliazione.', 'Resignation for just cause, resignation in the protected maternity or paternity period and mutual termination in conciliation are still covered.')}</Note>}
       {rec && <Note>{T(l, `Regola in vigore per le cessazioni dal ${dts(D.dal, l)}: dopo dimissioni volontarie da un tempo indeterminato servono ${num(D.settimane_minime, l)} settimane di contributi nel lavoro successivo.`, `Rule for jobs ending from ${dts(D.dal, l)}: after resigning a permanent job you need ${num(D.settimane_minime, l)} weeks of contributions in the next one.`)}</Note>}
+      <EtapeSuivante texte={r.ok ? T(l, 'Controlla le settimane sul tuo estratto conto INPS, poi fai domanda.', 'Check your weeks on your INPS contribution record, then apply.') : T(l, 'Chiedi a un patronato di controllare il tuo caso: il servizio è gratuito.', 'Ask a patronato to check your case: the service is free.')} />
       <MethodLink href={methodHref} lang={l} />
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  return <Shell id={id} lang={l} suppose={T(l, `Esempio: ${num(defaultSettimane, l)} settimane di contributi`, `Example: ${num(defaultSettimane, l)} weeks of contributions`)} form={form} result={result} />;
 }
