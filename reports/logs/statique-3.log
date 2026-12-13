@@ -1,0 +1,187 @@
+
+> quantonaspi.it@0.1.0 check:statique
+> python3 scripts/check-code.py . && npm run build && npx --no-install tsc --noEmit && npx vitest run && node scripts/typo-nbsp.mjs dist --check && node scripts/check-legal.mjs && python3 scripts/check-seo.py . && python3 scripts/check-unique.py . && python3 scripts/check-trame.py . && python3 scripts/check-liens.py . && node scripts/check-sources.mjs . && python3 scripts/check-simulateurs.py . && python3 scripts/check-hreflang.py . && python3 scripts/check-anglais.py . && python3 scripts/check-portefeuille.py . && python3 scripts/check-cookies.py . && node scripts/check-droits.mjs . && node scripts/check-copie.mjs . && python3 scripts/check-regles.py . && python3 scripts/check-motcle.py . && python3 scripts/check-charte.py . && python3 scripts/check-reste-autre-site.py . && node scripts/check-google.mjs . && bash $HOME/Documents/GitHub/_trame/test-naif/relever-statique.sh .
+
+check-code : 0 défaut (barre en bas, formateurs, tests sur dist/)
+
+> quantonaspi.it@0.1.0 prebuild
+> node scripts/date-maj.mjs
+
+date-maj : 2026-12-13 (inchangée)
+
+> quantonaspi.it@0.1.0 build
+> astro build && node scripts/typo-nbsp.mjs && python3 scripts/check-snippets.py dist
+
+22:28:55 [types] Generated 21ms
+22:28:55 [build] output: "static"
+22:28:55 [build] mode: "static"
+22:28:55 [build] directory: /Volumes/Lexar/a-publier/Mottalib-10M/quantonaspi.it/dist/
+22:28:55 [build] Collecting build info...
+22:28:55 [build] ✓ Completed in 37ms.
+22:28:55 [build] Building static entrypoints...
+22:28:56 [vite] ✓ built in 1.31s
+22:28:56 [vite] ✓ built in 615ms
+22:28:56 [build] Rearranging server assets...
+
+ generating static routes 
+22:28:57   ├─ /404.html (+13ms) 
+22:28:57   ├─ /embed/naspi-simulator/index.html (+26ms) 
+22:28:57   ├─ /embed/simulatore-naspi/index.html (+14ms) 
+22:28:57   ├─ /en/about/index.html (+6ms) 
+22:28:57   ├─ /en/contact/index.html (+5ms) 
+22:28:57   ├─ /en/cookies/index.html (+4ms) 
+22:28:57   ├─ /en/editorial-policy/index.html (+3ms) 
+22:28:57   ├─ /en/legal-notice/index.html (+4ms) 
+22:28:57   ├─ /en/method/index.html (+9ms) 
+22:28:57   ├─ /en/privacy/index.html (+4ms) 
+22:28:57   ├─ /en/widget/index.html (+3ms) 
+22:28:57   ├─ /en/naspi-lump-sum-advance/index.html (+13ms) 
+22:28:57   ├─ /en/net-naspi/index.html (+23ms) 
+22:28:57   ├─ /en/naspi-on-1000-euro-monthly-pay/index.html (+24ms) 
+22:28:57   ├─ /en/naspi-eligibility/index.html (+6ms) 
+22:28:57   ├─ /en/naspi-duration/index.html (+13ms) 
+22:28:57   ├─ /en/naspi-after-resigning/index.html (+5ms) 
+22:28:57   ├─ /en/naspi-and-part-time-work/index.html (+6ms) 
+22:28:57   ├─ /en/naspi-on-1400-euro-monthly-pay/index.html (+17ms) 
+22:28:57   ├─ /en/naspi-after-dismissal/index.html (+4ms) 
+22:28:57   ├─ /en/naspi-and-self-employment/index.html (+4ms) 
+22:28:57   ├─ /en/naspi-on-1800-euro-monthly-pay/index.html (+29ms) 
+22:28:57   ├─ /en/naspi-monthly-reduction/index.html (+12ms) 
+22:28:57   ├─ /en/naspi-and-occasional-work/index.html (+3ms) 
+22:28:57   ├─ /en/naspi-over-55/index.html (+12ms) 
+22:28:57   ├─ /en/naspi-mutual-termination/index.html (+4ms) 
+22:28:57   ├─ /en/naspi-on-2200-euro-monthly-pay/index.html (+18ms) 
+22:28:57   ├─ /en/naspi-end-of-fixed-term-contract/index.html (+6ms) 
+22:28:57   ├─ /en/naspi-on-2800-euro-monthly-pay/index.html (+20ms) 
+22:28:57   ├─ /en/naspi-payments/index.html (+13ms) 
+22:28:57   ├─ /en/naspi-claim/index.html (+3ms) 
+22:28:57   ├─ /en/naspi-maximum-2026/index.html (+11ms) 
+22:28:57   ├─ /en/naspi-on-3500-euro-monthly-pay/index.html (+21ms) 
+22:28:57   ├─ /en/naspi-pension-contributions/index.html (+10ms) 
+22:28:57   ├─ /en/naspi-2026-changes/index.html (+5ms) 
+22:28:57   ├─ /en/index.html (+15ms) 
+22:28:57   ├─ /it/chi-siamo/index.html (+3ms) 
+22:28:57   ├─ /it/contatti/index.html (+2ms) 
+22:28:57   ├─ /it/cookie/index.html (+2ms) 
+22:28:57   ├─ /it/metodo/index.html (+3ms) 
+22:28:57   ├─ /it/note-legali/index.html (+2ms) 
+22:28:57   ├─ /it/politica-editoriale/index.html (+2ms) 
+22:28:57   ├─ /it/privacy/index.html (+3ms) 
+22:28:57   ├─ /it/widget/index.html (+2ms) 
+22:28:57   ├─ /it/naspi-anticipata/index.html (+6ms) 
+22:28:57   ├─ /it/naspi-netta/index.html (+19ms) 
+22:28:57   ├─ /it/naspi-con-stipendio-di-1000-euro/index.html (+21ms) 
+22:28:57   ├─ /it/requisiti-naspi/index.html (+3ms) 
+22:28:57   ├─ /it/durata-naspi/index.html (+11ms) 
+22:28:57   ├─ /it/naspi-dimissioni/index.html (+4ms) 
+22:28:57   ├─ /it/naspi-e-lavoro-part-time/index.html (+4ms) 
+22:28:57   ├─ /it/naspi-con-stipendio-di-1400-euro/index.html (+18ms) 
+22:28:57   ├─ /it/naspi-licenziamento/index.html (+3ms) 
+22:28:57   ├─ /it/naspi-partita-iva/index.html (+4ms) 
+22:28:57   ├─ /it/naspi-con-stipendio-di-1800-euro/index.html (+23ms) 
+22:28:57   ├─ /it/riduzione-naspi-3-per-cento/index.html (+11ms) 
+22:28:57   ├─ /it/naspi-e-lavoro-occasionale/index.html (+3ms) 
+22:28:57   ├─ /it/naspi-over-55/index.html (+11ms) 
+22:28:57   ├─ /it/naspi-risoluzione-consensuale/index.html (+6ms) 
+22:28:57   ├─ /it/naspi-con-stipendio-di-2200-euro/index.html (+18ms) 
+22:28:57   ├─ /it/naspi-fine-contratto-a-termine/index.html (+5ms) 
+22:28:57   ├─ /it/naspi-con-stipendio-di-2800-euro/index.html (+17ms) 
+22:28:57   ├─ /it/pagamento-naspi/index.html (+13ms) 
+22:28:57   ├─ /it/domanda-naspi/index.html (+3ms) 
+22:28:57   ├─ /it/massimale-naspi-2026/index.html (+13ms) 
+22:28:57   ├─ /it/naspi-con-stipendio-di-3500-euro/index.html (+21ms) 
+22:28:57   ├─ /it/contributi-figurativi-naspi/index.html (+10ms) 
+22:28:57   ├─ /it/naspi-2026/index.html (+3ms) 
+22:28:57   ├─ /it/index.html (+13ms) 
+22:28:57   ├─ /llms.txt (+1ms) 
+22:28:57   ├─ /index.html (+5ms) 
+22:28:57 ✓ Completed in 722ms.
+
+22:28:57 [build] ✓ Completed in 2.70s.
+22:28:57 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+22:28:57 [build] 70 page(s) built in 2.78s
+22:28:57 [build] Complete!
+typo-nbsp: 648 espace(s) rendue(s) insécable(s) dans 36 page(s)
+check-snippets : 54 pages indexables, titres 50-60, descriptions 150-160, ordre des mots et unicite conformes
+
+ RUN  v4.1.12 /Volumes/Lexar/a-publier/Mottalib-10M/quantonaspi.it
+
+
+ Test Files  16 passed (16)
+      Tests  557 passed (557)
+   Start at  22:29:02
+   Duration  1.40s (transform 2.93s, setup 0ms, import 3.88s, tests 1.99s, environment 1ms)
+
+typo-nbsp: 0 espace(s) à corriger dans 0 page(s)
+typo-nbsp: 0 décimale(s) avec un point dans une langue à virgule
+typo-nbsp: 0 pourcentage(s) écrit(s) mal placé(s) : « 20 % » là où la langue écrit « 20% », ou après le nombre en turc, qui écrit « %20 » (souvent dans un composant React : corriger la source)
+typo-nbsp: 0 mot(s) français sans accent ou avec un accent faux
+Identité légale complète, aucune mention provisoire.
+. : 54 pages indexables, 0 à corriger
+
+. : 54 pages comparées, 0 paire(s) trop proches, 0 question(s) recyclée(s)
+
+. : 69 pages, 0 à corriger, 0 question(s) de FAQ recyclée(s)
+. : 73 pages, 0 cible(s) morte(s), 0 lien(s) a corriger, 0 route(s) vide(s)
+check-sources: 23 source(s) (23 vivante(s) il y a moins de 24 h, non redemandée(s)), 0 morte(s), 0 injoignable(s), 0 bloquée(s) aux robots
+   (avertissement) /en/ : liste courte réglée d'avance (home-u) dans « home » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-and-occasional-work/ : liste courte réglée d'avance (outil-naspi-lavoro-occasionale-t) dans « outil-naspi-lavoro-occasionale » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-and-part-time-work/ : liste courte réglée d'avance (outil-naspi-e-lavoro-t) dans « outil-naspi-e-lavoro » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-and-self-employment/ : liste courte réglée d'avance (outil-naspi-partita-iva-t) dans « outil-naspi-partita-iva » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-duration/ : liste courte réglée d'avance (outil-durata-naspi-u) dans « outil-durata-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-end-of-fixed-term-contract/ : liste courte réglée d'avance (outil-naspi-fine-contratto-u) dans « outil-naspi-fine-contratto » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-maximum-2026/ : liste courte réglée d'avance (outil-massimale-naspi-u) dans « outil-massimale-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-monthly-reduction/ : liste courte réglée d'avance (outil-riduzione-naspi-u) dans « outil-riduzione-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-on-1000-euro-monthly-pay/ : liste courte réglée d'avance (outil-naspi-stipendio-1000-u) dans « outil-naspi-stipendio-1000 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-on-1400-euro-monthly-pay/ : liste courte réglée d'avance (outil-naspi-stipendio-1400-u) dans « outil-naspi-stipendio-1400 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-on-1800-euro-monthly-pay/ : liste courte réglée d'avance (outil-naspi-stipendio-1800-u) dans « outil-naspi-stipendio-1800 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-on-2200-euro-monthly-pay/ : liste courte réglée d'avance (outil-naspi-stipendio-2200-u) dans « outil-naspi-stipendio-2200 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-on-2800-euro-monthly-pay/ : liste courte réglée d'avance (outil-naspi-stipendio-2800-u) dans « outil-naspi-stipendio-2800 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-on-3500-euro-monthly-pay/ : liste courte réglée d'avance (outil-naspi-stipendio-3500-u) dans « outil-naspi-stipendio-3500 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-over-55/ : liste courte réglée d'avance (outil-naspi-over-55-u) dans « outil-naspi-over-55 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-payments/ : liste courte réglée d'avance (outil-pagamento-naspi-u) dans « outil-pagamento-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/naspi-pension-contributions/ : liste courte réglée d'avance (outil-contributi-figurativi-naspi-u) dans « outil-contributi-figurativi-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /en/net-naspi/ : liste courte réglée d'avance (outil-naspi-netta-u) dans « outil-naspi-netta » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/ : liste courte réglée d'avance (home-u) dans « home » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/contributi-figurativi-naspi/ : liste courte réglée d'avance (outil-contributi-figurativi-naspi-u) dans « outil-contributi-figurativi-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/durata-naspi/ : liste courte réglée d'avance (outil-durata-naspi-u) dans « outil-durata-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/massimale-naspi-2026/ : liste courte réglée d'avance (outil-massimale-naspi-u) dans « outil-massimale-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-con-stipendio-di-1000-euro/ : liste courte réglée d'avance (outil-naspi-stipendio-1000-u) dans « outil-naspi-stipendio-1000 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-con-stipendio-di-1400-euro/ : liste courte réglée d'avance (outil-naspi-stipendio-1400-u) dans « outil-naspi-stipendio-1400 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-con-stipendio-di-1800-euro/ : liste courte réglée d'avance (outil-naspi-stipendio-1800-u) dans « outil-naspi-stipendio-1800 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-con-stipendio-di-2200-euro/ : liste courte réglée d'avance (outil-naspi-stipendio-2200-u) dans « outil-naspi-stipendio-2200 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-con-stipendio-di-2800-euro/ : liste courte réglée d'avance (outil-naspi-stipendio-2800-u) dans « outil-naspi-stipendio-2800 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-con-stipendio-di-3500-euro/ : liste courte réglée d'avance (outil-naspi-stipendio-3500-u) dans « outil-naspi-stipendio-3500 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-e-lavoro-occasionale/ : liste courte réglée d'avance (outil-naspi-lavoro-occasionale-t) dans « outil-naspi-lavoro-occasionale » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-e-lavoro-part-time/ : liste courte réglée d'avance (outil-naspi-e-lavoro-t) dans « outil-naspi-e-lavoro » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-fine-contratto-a-termine/ : liste courte réglée d'avance (outil-naspi-fine-contratto-u) dans « outil-naspi-fine-contratto » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-netta/ : liste courte réglée d'avance (outil-naspi-netta-u) dans « outil-naspi-netta » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-over-55/ : liste courte réglée d'avance (outil-naspi-over-55-u) dans « outil-naspi-over-55 » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/naspi-partita-iva/ : liste courte réglée d'avance (outil-naspi-partita-iva-t) dans « outil-naspi-partita-iva » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/pagamento-naspi/ : liste courte réglée d'avance (outil-pagamento-naspi-u) dans « outil-pagamento-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+   (avertissement) /it/riduzione-naspi-3-per-cento/ : liste courte réglée d'avance (outil-riduzione-naspi-u) dans « outil-riduzione-naspi » — si le choix est décisif : des boutons, sans valeur d'avance (`choisir`, §17.1)
+. : 50 page(s) de contenu, 0 sans simulateur, 0 défaut(s) d'outil (doublon, citation)
+. : 54 pages, 54 avec hreflang, 0 à corriger
+. : 27 page(s) en langue locale, 0 sans version anglaise
+check-portefeuille : 0 paragraphe(s) copiés, 0 site(s) du portefeuille liés, 59 sites comparés.
+check-cookies : 0 défaut (71 pages, Clarity sur 0, GA4 G-BM1DMDB3M2 sur 67, langues en, it)
+check-droits : 69 page(s) lues dans dist ; licences citées : aucune ; workflow planifié : non
+  (a) liens soumis à autorisation (citer l’organisme sans lien : titre, adresse en texte, date) : 0
+  (b) relais juridique présenté comme officiel (lien vers le texte officiel, ou « relais non officiel ») : 0
+  (c) copie web.archive.org présentée comme officielle (écrire « copie archivée du JJ/MM/AAAA ») : 0
+  (d) attribution de licence absente du pied de page : 0
+  (e) promesse de mise à jour sans workflow planifié (écrire « lu le JJ/MM/AAAA, mise à jour manuelle ») : 0
+check-droits : 0 défaut
+check-copie : sans objet (pas de data/textes-sources/*.txt)
+  trame        ok         site le plus proche : elettricaconviene.it (28 % de blocs en commun)
+  chiffres     ok         date de mise à jour visible · 3 source(s) officielle(s) liée(s)
+  credibilite  ok         À propos lié · méthode liée
+  reseau       ok         liens vers : aucun site du portefeuille
+  publicite    ok         0 emplacement(s) publicitaire(s) sur l’accueil
+check-regles : 397 accueils comparés, 0 règle(s) KO ou à revoir
+check-motcle : 0/50 page(s) où le terme-clé du titre manque {}
+check-charte : 55 fichier(s), 24 couleur(s) de la charte, 0 couple(s) fond / texte trop pâle(s)
+check-reste-autre-site : 18 page(s) de service et légales, 8 fichier(s) du gabarit, 0 reste(s) d’un autre site
+  ?? /google974422056b789dc0/ : pas d'image de partage (og:image)
+check-google : 55 page(s) lues, 0 défaut(s), 1 à regarder
+relever-statique : check:statique vert relevé pour ad552e5 (reports/logs/.statique-ok)
