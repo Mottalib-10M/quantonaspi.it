@@ -30,6 +30,9 @@ if (typeof window !== 'undefined') {
 }
 export function updateURL(params: Record<string, string | number | boolean | undefined>): void {
   if (!interacted || typeof window === 'undefined') return;
+  // Finance : pendant que Clarity démarre, il lit l'adresse ; aucun montant n'y est écrit avant (5 s au plus).
+  const w = window as unknown as { __clarityDepuis?: number; clarity?: { v?: string } };
+  if (w.__clarityDepuis && !w.clarity?.v && Date.now() - w.__clarityDepuis < 5000) { setTimeout(() => updateURL(params), 250); return; }
   const enc = encodeState(params);
   // Appel sur le prototype : un outil de mesure (Clarity) qui surveille history.replaceState
   // ne voit pas ce changement, et les valeurs saisies ne quittent donc pas le navigateur.
