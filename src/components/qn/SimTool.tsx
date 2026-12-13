@@ -56,7 +56,7 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
     <>
       <Row2>
         <NumberField lang={l} id={`${id}-r`} label={unita === 'anno' ? T(l, 'Retribuzione lorda annua (RAL)', 'Gross annual pay (RAL)') : T(l, 'Retribuzione media mensile', 'Average monthly pay')} value={importo} onChange={setImporto} unit="€" max={2_000_000}
-          help={unita === 'anno' ? T(l, 'Con tredicesima ed eventuale quattordicesima', 'Including the 13th and any 14th month') : T(l, 'Imponibile INPS dei 4 anni / settimane × 4,33', 'INPS-taxable pay of 4 years / weeks × 4.33')} />
+          help={unita === 'anno' ? T(l, 'Tredicesima compresa', 'Including the 13th month') : T(l, 'Imponibile INPS dei 4 anni / settimane × 4,33', 'INPS-taxable pay of 4 years / weeks × 4.33')} />
         <SelectField id={`${id}-u`} label={T(l, 'La cifra è', 'The figure is')} value={unita} onChange={(x) => { const v = x as 'anno' | 'mese'; if (v !== unita) setImporto(v === 'mese' ? Math.round(mediaDaRal(importo)) : Math.round((importo / P.naspi.moltiplicatore_settimane) * 52)); setUnita(v); }}
           options={[{ value: 'anno', label: T(l, 'All’anno (RAL)', 'Per year (RAL)') }, { value: 'mese', label: T(l, 'Media mensile INPS', 'INPS monthly average') }]} />
       </Row2>

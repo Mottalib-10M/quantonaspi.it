@@ -40,7 +40,7 @@ const cats = navCategories(lang);
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources}>
   <section slot="hero" class="bg-accent-500">
-    <div class="mx-auto max-w-6xl px-4 pb-6 pt-4">
+    <div class="mx-auto max-w-6xl px-4 pb-6 pt-7">
       <h1 style="hyphens: manual" class="text-[1.75rem] font-bold text-white max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
       <p class="mt-2 text-base text-white max-sm:text-[0.95rem] sm:text-lg">{x.intro}</p>
       <div data-outil class="mt-4 rounded-xl border-t-[6px] border-[#CE2B37] bg-white text-navy-900"><SimTool client:load lang={lang} id="home" today={BUILD_TODAY} methodHref={route('method', lang)} /></div>

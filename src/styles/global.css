@@ -143,3 +143,6 @@ main td[data-long] { text-align: left; }
 .grid > form:has(> .grid-rows-subgrid) { align-self: start; }
 /* Mini-simulateur posé dans le bandeau : sa marge vient du bandeau. */
 .mini-hero > * > .rechner-mini, .mini-hero .rechner-mini { margin: 0; }
+/* Mini-simulateur dans un texte : les marges des paragraphes (.prose p) ne s'y appliquent pas. */
+.prose .rechner-mini p:not([data-exemple], [data-ensuite]) { margin-block: 0; }
+.prose .rechner-mini form { margin-top: 0; }

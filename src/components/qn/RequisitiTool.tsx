@@ -35,7 +35,7 @@ export default function RequisitiTool({ lang: l, id = 'requisiti', today, method
   const du = durata(sett);
   const D = P.naspi.dimissioni;
   const msg: Record<string, { it: string; en: string }> = {
-    ok: { it: `Sì: ${num(du.giorni, l)} giorni di NASpI, circa ${num(Math.floor(du.mesi), l)} mesi`, en: `Yes: ${num(du.giorni, l)} days of NASpI, about ${num(Math.floor(du.mesi), l)} months` },
+    ok: { it: 'La NASpI ti spetta', en: 'You are entitled to NASpI' },
     no_motivo: { it: 'No: la cessazione non è involontaria', en: 'No: the job did not end involuntarily' },
     no_settimane: { it: `No: mancano ${num(r.mancano, l)} settimane di contributi`, en: `No: ${num(r.mancano, l)} weeks of contributions short` },
     no_dimissioni_recenti: { it: `No: mancano ${num(r.mancano, l)} settimane dopo le dimissioni`, en: `No: ${num(r.mancano, l)} weeks short since the resignation` },
@@ -49,13 +49,13 @@ export default function RequisitiTool({ lang: l, id = 'requisiti', today, method
       </Row2>
       <Row2>
         <Toggle id={`${id}-d`} label={T(l, `Dimissioni da un tempo indeterminato nei ${num(D.finestra_mesi, l)} mesi prima?`, `Resigned a permanent job in the ${num(D.finestra_mesi, l)} months before?`)} value={rec ? '1' : '0'} onChange={(x) => setRec(x === '1')} options={[{ value: '0', label: 'No' }, { value: '1', label: T(l, 'Sì', 'Yes') }]} />
-        <NumberField lang={l} id={`${id}-k`} label={T(l, 'Settimane di contributi da allora', 'Weeks of contributions since then')} value={da} onChange={setDa} max={600} help={rec ? T(l, `Ne servono ${num(D.settimane_minime, l)} nel nuovo lavoro`, `${num(D.settimane_minime, l)} needed in the new job`) : T(l, 'Conta solo se hai risposto sì', 'Only counts if you answered yes')} />
+        {rec && <NumberField lang={l} id={`${id}-k`} label={T(l, 'Settimane di contributi da allora', 'Weeks of contributions since then')} value={da} onChange={setDa} max={600} help={T(l, `Ne servono ${num(D.settimane_minime, l)} nel nuovo lavoro`, `${num(D.settimane_minime, l)} needed in the new job`)} />}
       </Row2>
     </>
   );
   const result = (
     <>
-      <Head label={T(l, 'Mi spetta la NASpI?', 'Am I entitled to NASpI?')} value={T(l, r.ok ? 'sì' : 'no', r.ok ? 'yes' : 'no')} reponse={msg[r.esito][l]} ton={r.ok ? 'favorable' : 'defavorable'} />
+      <Head label={r.ok ? T(l, 'Per quanto tempo', 'For how long') : T(l, 'Settimane di contributi indicate', 'Weeks of contributions entered')} value={r.ok ? T(l, `${num(du.giorni, l)} giorni, circa ${num(Math.floor(du.mesi), l)} mesi`, `${num(du.giorni, l)} days, about ${num(Math.floor(du.mesi), l)} months`) : num(sett, l)} reponse={msg[r.esito][l]} ton={r.ok ? 'favorable' : 'defavorable'} />
       <Rows rows={[
         [T(l, 'Cessazione involontaria', 'Involuntary job loss'), r.esito === 'no_motivo' ? 'No' : T(l, 'Sì', 'Yes')],
         [T(l, `Almeno ${num(P.naspi.settimane_minime, l)} settimane in 4 anni`, `At least ${num(P.naspi.settimane_minime, l)} weeks in 4 years`), sett >= P.naspi.settimane_minime ? T(l, 'Sì', 'Yes') : 'No'],
