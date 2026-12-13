@@ -76,12 +76,12 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
   // Le net d'abord (testeurs du 2026-12-13) : c'est ce que la personne touche ; le brut et la baisse sont dits dessous.
   const ultimo = nm[nm.length - 1];
   const nettoUltimo = ultimo ? (ultimo.netto * P.naspi.giorni_mese) / ultimo.giorni : 0;
-  const cala = meseRid ? T(l, `Poi cala del ${pct(P.naspi.riduzione_mensile, l, 0)} ogni mese, dal ${dts(meseRid.dal, l)}.`, `It then falls by ${pct(P.naspi.riduzione_mensile, l, 0)} every month, from ${dts(meseRid.dal, l)}.`) : T(l, 'Nessun taglio: finisce prima.', 'No cut: it ends before that.');
+  const cala = meseRid ? T(l, `Dal ${dts(meseRid.dal, l)} cala del ${pct(P.naspi.riduzione_mensile, l, 0)} ogni mese.`, `From ${dts(meseRid.dal, l)} it falls by ${pct(P.naspi.riduzione_mensile, l, 0)} every month.`) : T(l, 'Nessun taglio: finisce prima.', 'No cut: it ends before that.');
   const alMese = T(l, `circa ${eur(primoNetto, l, 0)} netti`, `about ${eur(primoNetto, l, 0)} net`);
   const head = sotto
     ? <Head label={T(l, 'NASpI', 'NASpI')} value={T(l, 'Non spetta', 'Not due')} sub={T(l, `Servono almeno ${num(P.naspi.settimane_minime, l)} settimane di contributi nei 4 anni`, `You need at least ${num(P.naspi.settimane_minime, l)} weeks of contributions in the 4 years`)} />
     : vista === 'durata' ? <Head label={T(l, 'La tua NASpI dura', 'Your NASpI lasts')} value={durataTxt} rappel={T(l, `${durataTxt}, ${alMese} al mese`, `${durataTxt}, ${alMese} a month`)} sub={`${T(l, `All’inizio ${alMese} al mese`, `At first ${alMese} a month`)}. ${s.fine ? T(l, `Dal ${dts(dec, l)} al ${dts(s.fine, l)}.`, `From ${dts(dec, l)} to ${dts(s.fine, l)}.`) : ''}`} />
-    : <Head label={T(l, 'NASpI netta stimata, al mese', 'Estimated net NASpI, a month')} value={T(l, `circa ${eur(primoNetto, l, 0)}`, `about ${eur(primoNetto, l, 0)}`)} sub={`${T(l, `Per ${durataTxt}.`, `For ${durataTxt}.`)} ${cala}`} />;
+    : <Head label={T(l, 'NASpI netta stimata, al mese', 'Estimated net NASpI, a month')} value={T(l, `circa ${eur(primoNetto, l, 0)}`, `about ${eur(primoNetto, l, 0)}`)} sub={`${T(l, `Dura in tutto ${durataTxt}.`, `It lasts ${durataTxt} in all.`)} ${cala}`} />;
 
   const result = (
     <>
