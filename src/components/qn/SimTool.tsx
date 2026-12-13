@@ -89,7 +89,7 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
           [REGOLA[s.regola][l], eur(s.importo, l), true],
           [T(l, 'Netto stimato del primo mese', 'Estimated net, first month'), eur(primoNetto, l)],
           [T(l, 'Durata', 'Duration'), `${num(s.durata.giorni, l)} ${T(l, 'giorni', 'days')}`],
-          [T(l, `Dal ${num(s.meseRiduzione, l)}° mese: −${pct(P.naspi.riduzione_mensile, l, 0)} al mese`, `From month ${num(s.meseRiduzione, l)}: −${pct(P.naspi.riduzione_mensile, l, 0)} a month`), meseRid ? dts(meseRid.dal, l) : T(l, 'non scatta', 'never reached')],
+          [T(l, `Poi cala del ${pct(P.naspi.riduzione_mensile, l, 0)} al mese, a partire dal`, `Then it falls by ${pct(P.naspi.riduzione_mensile, l, 0)} a month, starting on`), meseRid ? dts(meseRid.dal, l) : T(l, 'non scatta', 'never reached')],
           [T(l, 'Totale lordo', 'Gross total'), eur(s.totale, l, 0)],
           [T(l, 'Totale netto stimato', 'Estimated net total'), eur(s.net.totaleNetto, l, 0), true],
           ...(s.net.bonus > 0 ? [[T(l, 'Bonus fiscali stimati (pagati a parte)', 'Estimated tax top-ups (paid separately)'), eur(s.net.bonus, l, 0)] as [string, string]] : []),
