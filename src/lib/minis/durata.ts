@@ -8,7 +8,7 @@ export default (l: L): MiniSpec => ({
   cta: T(l, 'Durata e calendario mese per mese', 'Duration and month-by-month calendar'),
   inputs: [
     { id: 's', label: T(l, 'Settimane di contributi in 4 anni', 'Weeks of contributions in 4 years'), def: 120, max: 600 },
-    { id: 'g', label: T(l, 'Settimane già indennizzate', 'Weeks already paid out'), def: 0, max: 600 },
+    { id: 'g', label: T(l, 'Settimane di contributi già usate per una NASpI', 'Contribution weeks already used for NASpI'), def: 0, max: 600 },
   ],
   run: (v) => {
     const d = durata(v.s, v.g);

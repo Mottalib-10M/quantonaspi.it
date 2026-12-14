@@ -68,20 +68,19 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
       </Row2>
       <Row2>
         <DateField id={`${id}-c`} label={T(l, 'Ultimo giorno di lavoro', 'Last day of work')} value={fine} onChange={setFine} help={T(l, 'C’è la data di oggi: metti la tua', 'It shows today: enter yours')} />
-        <NumberField lang={l} id={`${id}-g`} label={T(l, 'Settimane di NASpI già avute', 'NASpI weeks already received')} value={gia} onChange={setGia} max={600} help={T(l, 'Negli stessi 4 anni. Se nessuna, lascia 0.', 'In the same 4 years. If none, leave 0.')} />
+        <NumberField lang={l} id={`${id}-g`} label={T(l, 'Settimane già usate per una NASpI', 'Weeks already used for NASpI')} value={gia} onChange={setGia} max={600} help={T(l, 'Di contributi, non di NASpI pagata. Se nessuna, lascia 0.', 'Of contributions, not of NASpI paid. If none, leave 0.')} />
       </Row2>
     </>
   );
 
   // Le net d'abord (testeurs du 2026-12-13) : c'est ce que la personne touche ; le brut et la baisse sont dits dessous.
-  const ultimo = nm[nm.length - 1];
-  const nettoUltimo = ultimo ? (ultimo.netto * P.naspi.giorni_mese) / ultimo.giorni : 0;
+  const ultimo = [...nm].reverse().find((m) => m.giorni === P.naspi.giorni_mese);
   const cala = meseRid ? T(l, `Dal ${dts(meseRid.dal, l)} cala del ${pct(P.naspi.riduzione_mensile, l, 0)} ogni mese.`, `From ${dts(meseRid.dal, l)} it falls by ${pct(P.naspi.riduzione_mensile, l, 0)} every month.`) : T(l, 'Nessun taglio: finisce prima.', 'No cut: it ends before that.');
   const alMese = T(l, `circa ${eur(primoNetto, l, 0)} netti`, `about ${eur(primoNetto, l, 0)} net`);
   const head = sotto
     ? <Head label={T(l, 'NASpI', 'NASpI')} value={T(l, 'Non spetta', 'Not due')} sub={T(l, `Servono almeno ${num(P.naspi.settimane_minime, l)} settimane di contributi nei 4 anni`, `You need at least ${num(P.naspi.settimane_minime, l)} weeks of contributions in the 4 years`)} />
     : vista === 'durata' ? <Head label={T(l, 'La tua NASpI dura', 'Your NASpI lasts')} value={durataTxt} rappel={T(l, `${durataTxt}, ${alMese} al mese`, `${durataTxt}, ${alMese} a month`)} sub={`${T(l, `All’inizio ${alMese} al mese`, `At first ${alMese} a month`)}. ${s.fine ? T(l, `Dal ${dts(dec, l)} al ${dts(s.fine, l)}.`, `From ${dts(dec, l)} to ${dts(s.fine, l)}.`) : ''}`} />
-    : <Head label={T(l, 'NASpI netta stimata, al mese', 'Estimated net NASpI, a month')} value={T(l, `circa ${eur(primoNetto, l, 0)}`, `about ${eur(primoNetto, l, 0)}`)} sub={`${T(l, `Dura in tutto ${durataTxt}.`, `It lasts ${durataTxt} in all.`)} ${cala}`} />;
+    : <Head label={T(l, 'NASpI netta stimata, primo mese', 'Estimated net NASpI, first month')} value={T(l, `circa ${eur(primoNetto, l, 0)}`, `about ${eur(primoNetto, l, 0)}`)} sub={`${T(l, `Dura in tutto ${durataTxt}.`, `It lasts ${durataTxt} in all.`)} ${cala}`} />;
 
   const result = (
     <>
@@ -90,7 +89,7 @@ export default function SimTool({ lang: l, id = 'naspi', today, methodHref, vist
         <><Rows rows={[
           [T(l, 'NASpI lorda al mese, prima delle tasse', 'Gross NASpI a month, before tax'), eur(s.importo, l)],
           [T(l, 'Netto stimato del primo mese', 'Estimated net, first month'), eur(primoNetto, l), true],
-          ...(meseRid ? [[T(l, 'Netto stimato nell’ultimo mese', 'Estimated net in the last month'), eur(nettoUltimo, l)] as [string, string]] : []),
+          ...(meseRid && ultimo ? [[T(l, 'Netto stimato nell’ultimo mese intero', 'Estimated net in the last full month'), eur(ultimo.netto, l)] as [string, string]] : []),
           [T(l, 'Totale netto stimato, su tutta la durata', 'Estimated net total, whole duration'), eur(s.net.totaleNetto, l, 0), true],
         ]} />
         <details className="mt-3 border-t border-navy-200 pt-3 text-sm">
